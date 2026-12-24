@@ -1,0 +1,16 @@
+---
+/** Rótulo de las escenas generadas con IA. No muestra nada si no hay ninguna. */
+import type { Photo } from '@/types/domain';
+
+interface Props {
+  photos: (Photo | undefined)[];
+}
+
+const { photos } = Astro.props;
+---
+
+{
+  photos.some((photo) => photo?.generated) && (
+    <p class="mt-4 text-sm text-text-muted">Las escenas con personas son ilustrativas, generadas con IA.</p>
+  )
+}

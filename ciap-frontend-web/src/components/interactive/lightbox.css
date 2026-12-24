@@ -1,0 +1,31 @@
+.lightbox {
+  opacity: 0;
+  /* La salida es más rápida que la entrada. */
+  transition:
+    opacity var(--duration-press) var(--ease-out),
+    display var(--duration-press) allow-discrete,
+    overlay var(--duration-press) allow-discrete;
+}
+.lightbox[open] {
+  opacity: 1;
+  transition-duration: var(--duration-base);
+}
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+
+.lightbox-photo {
+  /* El gesto horizontal cambia de foto; el zoom con dos dedos sigue disponible. */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+@starting-style {
+  .lightbox-photo[data-fade] {
+    opacity: 0;
+  }
+}

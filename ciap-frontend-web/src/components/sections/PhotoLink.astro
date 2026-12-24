@@ -1,0 +1,43 @@
+---
+/** Abre su foto en el visor de la página (`Lightbox`). Sin JavaScript lleva a la imagen. */
+import { fullPhoto } from '@/lib/viewer';
+import type { Photo } from '@/types/domain';
+import { Expand } from 'lucide-react';
+
+interface Props {
+  photo: Photo;
+  /** `slug` del álbum que recibe el `Lightbox` de la página. */
+  album: string;
+  index?: number;
+  class?: string;
+}
+
+const { photo, album, index = 0, class: className } = Astro.props;
+const { src } = await fullPhoto(photo);
+---
+
+<a href={src} data-album={album} data-index={index} class:list={['photo-link block overflow-hidden', className]}>
+  <span class="sr-only">Ampliar foto:</span>
+  <slot />
+  <span aria-hidden="true" class="expand absolute right-3 top-3 grid size-9 place-items-center rounded-full text-text-strong"><Expand size={16} strokeWidth={1.75} /></span>
+</a>
+
+<style>
+  .photo-link {
+    cursor: zoom-in;
+  }
+  .photo-link:focus-visible {
+    outline-offset: -4px;
+  }
+  .expand {
+    background: rgb(6 10 22 / 0.8);
+  }
+  @media (hover: hover) {
+    .expand {
+      transition: background-color var(--duration-fast) var(--ease-out);
+    }
+    .photo-link:hover .expand {
+      background: var(--color-action);
+    }
+  }
+</style>
