@@ -1,0 +1,58 @@
+{
+  "evento-charla": {
+    "alt": "Pasillo de un auditorio vacío",
+    "author": "Charlie Foster",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Auditorium_aisle_(Unsplash).jpg"
+  },
+  "club-campus": {
+    "alt": "Rectorado de ESPOL al anochecer, con palmeras en primer plano",
+    "author": "Joaquinlion",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rectorado_noche.jpg"
+  },
+  "club-fiec": {
+    "alt": "Fachada de la Facultad de Ingeniería en Electricidad y Computación de ESPOL",
+    "author": "Yesi B. Valdez",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:FACHADA_DE_FIEC.jpg"
+  },
+  "club-aula": {
+    "alt": "Aula de computación vacía con filas de monitores",
+    "author": "Davidpar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aula_UPF.jpg"
+  },
+  "club-mesa": {
+    "alt": "Manos escribiendo en una laptop sobre una mesa de trabajo compartida",
+    "author": "JosefAnthony",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arewa_Hackathon12.jpg"
+  },
+  "club-hackathon": {
+    "alt": "Grupo de personas trabajando con laptops alrededor de una mesa durante un hackathon",
+    "author": "JosefAnthony",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arewa_Hackathon3.jpg"
+  },
+  "club-monumento": {
+    "alt": "Escudo de ESPOL sobre una estructura metálica en el campus",
+    "author": "Sageo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:SageoEG_-_ESPOL_-_Logo_de_la_ESPOL.jpg"
+  },
+  "hackathon-trabajo": {
+    "alt": "Persona escribiendo en una laptop durante un hackathon",
+    "author": "JosefAnthony",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arewa_Hackathon17.jpg"
+  }
+}
