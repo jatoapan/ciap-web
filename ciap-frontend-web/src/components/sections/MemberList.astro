@@ -1,0 +1,32 @@
+---
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Filter from '@/components/ui/Filter.astro';
+import type { Member } from '@/types/domain';
+import Profile from './Profile.astro';
+
+interface Props {
+  id: string;
+  members: Member[];
+}
+
+const { id, members } = Astro.props;
+const slug = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-');
+const careers = [...new Set(members.map((member) => member.career))].sort();
+---
+
+<div class="mb-8">
+  <Filter name="carrera" legend="Carrera" target={id} allLabel="Todas" options={careers.map((career) => ({ value: slug(career), label: career }))} />
+</div>
+<ul id={id} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  {
+    members.map((member) => (
+      <li data-carrera={slug(member.career)} class="[&[hidden]]:hidden">
+        <Profile person={member} />
+      </li>
+    ))
+  }
+  <li data-filter-empty hidden={members.length > 0} class="col-span-full [&[hidden]]:hidden">
+    <EmptyState title="No hay miembros de esa carrera" description="Prueba con otra carrera." />
+  </li>
+</ul>

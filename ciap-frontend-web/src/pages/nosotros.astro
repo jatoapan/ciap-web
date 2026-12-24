@@ -1,0 +1,147 @@
+---
+import Lightbox from '@/components/interactive/Lightbox';
+import PhotoLink from '@/components/sections/PhotoLink.astro';
+import MetricStrip from '@/components/home/MetricStrip.astro';
+import DotCampus from '@/components/sections/DotCampus.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import DotBoard from '@/components/ui/DotBoard.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getClubPhotos, getClubProfile } from '@/lib/data';
+import { toViewer } from '@/lib/viewer';
+import { Image } from 'astro:assets';
+import { ArrowRight } from 'lucide-react';
+
+const [profile, [photo]] = await Promise.all([getClubProfile(), getClubPhotos()]);
+const purposes = [
+  { title: 'Misión', text: profile.mission, figure: 'mision', area: 'ia' },
+  { title: 'Visión', text: profile.vision, figure: 'vision', area: 'software' },
+] as const;
+
+---
+
+<BaseLayout title="Información del club" description="Historia, misión y visión del Club de Inteligencia Artificial Politécnico de ESPOL.">
+  <PageHeader title="Aprendemos construyendo" description="Estudiamos, probamos y enseñamos lo que aprendemos. Así crece cada persona y crece el club." />
+  <DotCampus />
+
+  <div class="border-t border-border bg-surface-1">
+    <Container class="py-10"><MetricStrip /></Container>
+  </div>
+
+  <Container class="grid gap-y-section py-section">
+    <section aria-labelledby="historia">
+      <h2 id="historia" class="type-h2">Nuestra historia</h2>
+      <ol class="timeline mt-8 lg:grid lg:grid-cols-4 lg:gap-x-8" data-reveal-items="rise">
+        {
+          profile.history.map((item) => (
+            <li class="relative pb-9 pl-12 last:pb-0 lg:pb-0 lg:pl-0 lg:pt-14">
+              <p class="type-h2 text-text-strong">{item.period}</p>
+              <h3 class="mt-1 font-semibold">{item.title}</h3>
+              <p class="mt-1 max-w-[52ch]">{item.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+    <section aria-labelledby="mision-vision">
+      <h2 id="mision-vision" class="type-h2">Misión y visión</h2>
+      <div class="mt-8 grid gap-5 lg:grid-cols-2" data-reveal-items="rise">
+        {
+          purposes.map(({ title, text, figure, area }) => (
+            <div class="purpose relative overflow-hidden rounded-lg p-6 sm:p-9" data-area={area}>
+              <DotBoard class="board absolute inset-0" box={figure} show={[{ figure, tint: '#ffffff' }]} />
+              <div id={figure} class="ml-auto size-44 sm:size-56" />
+              <h3 class="type-h2 relative mt-6">{title}</h3>
+              <p class="relative mt-3 max-w-[44ch] text-lead">{text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </Container>
+
+  <Container class="pb-section">
+    <section aria-labelledby="equipo" data-reveal="rise" class="team relative grid overflow-hidden rounded-lg lg:grid-cols-[1fr_1.5fr]">
+      <div class="relative z-1 p-6 sm:p-10 lg:py-16">
+        <h2 id="equipo" class="type-h2">Las personas del club</h2>
+        <p class="mt-3 max-w-[36ch] text-lead">Conoce a quienes hacen posible cada proyecto, cada taller y cada evento.</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <Button href="/miembros" variant="inverse">Ver los miembros <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
+          <a href="/directiva" class="inline-flex min-h-target items-center px-3 font-semibold underline underline-offset-4 hover:decoration-2">Ver la directiva</a>
+        </div>
+      </div>
+      {photo && (
+      <figure class="team-photo relative min-h-60">
+        <PhotoLink photo={photo} album="equipo" class="absolute inset-0">
+          <Image src={photo.src} alt={photo.alt} layout="full-width" sizes="(min-width: 1024px) 800px, 100vw" format="webp" class="absolute inset-0 size-full object-cover" />
+        </PhotoLink>
+        {photo.generated && <figcaption class="absolute bottom-3 right-3 rounded-sm bg-bg/85 px-2 py-1 text-sm">Escena ilustrativa, generada con IA</figcaption>}
+      </figure>
+      )}
+    </section>
+    {photo && <Lightbox client:idle albums={[await toViewer('equipo', 'El club', [photo])]} />}
+  </Container>
+</BaseLayout>
+
+<style>
+  .purpose {
+    background: var(--area);
+    color: #fff;
+  }
+  .purpose :global(.board) {
+    mask-image: linear-gradient(200deg, #000 38%, transparent 62%);
+  }
+  .team {
+    background: var(--color-area-violet);
+    color: #fff;
+  }
+  /* La línea pasa del azul al magenta, como la tortuga. */
+  .timeline li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0.6875rem;
+    top: 1.875rem;
+    bottom: -0.125rem;
+    width: 2px;
+    background: linear-gradient(var(--dot), var(--next));
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 6px solid var(--color-surface-2);
+    border-radius: 50%;
+    background: var(--dot);
+    outline: 1px solid var(--dot);
+  }
+  @media (min-width: 64rem) {
+    .timeline li:not(:last-child)::after {
+      left: 2rem;
+      right: -1.5rem;
+      top: 0.6875rem;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+      background: linear-gradient(90deg, var(--dot), var(--next));
+    }
+    .timeline li::before {
+      top: 0;
+    }
+  }
+  .timeline li {
+    --dot: #4da3ff;
+    --next: #a78bfa;
+  }
+  .timeline li:nth-child(2) {
+    --dot: #a78bfa;
+    --next: #f472b6;
+  }
+  .timeline li:nth-child(n + 3) {
+    --dot: #f472b6;
+    --next: #f472b6;
+  }
+</style>

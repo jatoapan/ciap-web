@@ -1,0 +1,21 @@
+---
+/** Integrantes de una directiva. Se reparte según cuántos cargos tenga el periodo. */
+import type { BoardMember } from '@/types/domain';
+import Profile from './Profile.astro';
+
+interface Props {
+  members: BoardMember[];
+}
+
+const { members } = Astro.props;
+---
+
+<ul class="flex flex-wrap justify-center gap-4">
+  {
+    members.map((person) => (
+      <li class:list={['w-[calc(50%-0.5rem)] max-[22rem]:w-full md:w-[calc(33.333%-0.7rem)]', members.length === 5 ? 'lg:w-[calc(20%-0.8rem)]' : 'lg:w-[calc(25%-0.75rem)]']}>
+        <Profile person={person} tag={person.role} stacked />
+      </li>
+    ))
+  }
+</ul>

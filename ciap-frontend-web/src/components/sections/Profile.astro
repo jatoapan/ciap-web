@@ -1,0 +1,63 @@
+---
+/** Persona de la directiva (`stacked`) o del listado de miembros. */
+import Avatar from '@/components/ui/Avatar.astro';
+import Badge from '@/components/ui/Badge.astro';
+import SocialIcon from '@/components/ui/SocialIcon.astro';
+import type { BoardMember, Member } from '@/types/domain';
+import { Image } from 'astro:assets';
+
+interface Props {
+  person: BoardMember | Member;
+  /** Cargo en la directiva. */
+  tag?: string;
+  stacked?: boolean;
+}
+
+const { person, tag = '', stacked = false } = Astro.props;
+const networks = [
+  { name: 'linkedin', label: 'LinkedIn', href: person.linkedin },
+  { name: 'github', label: 'GitHub', href: person.github },
+] as const;
+---
+
+<article
+  class:list={[
+    'surface-panel h-full',
+    stacked
+      ? 'grid content-start justify-items-center px-3 pb-5 sm:px-4 pt-8 text-center'
+      : 'grid grid-cols-[5rem_1fr] content-start items-start gap-x-4 p-4',
+  ]}
+>
+  <div class:list={['avatar grid place-items-center overflow-hidden', stacked ? 'size-24 rounded-full sm:size-32' : 'row-span-2 size-20 rounded-lg']}>
+    {
+      person.photo ? (
+        <Image src={person.photo.src} alt={person.photo.alt} width={256} height={256} class="size-full object-cover" />
+      ) : (
+        <Avatar seed={`${person.name} ${tag}`} class="size-full" />
+      )
+    }
+  </div>
+  <div class:list={['min-w-0', stacked && 'mt-5 grid justify-items-center']}>
+    {tag && <Badge>{tag}</Badge>}
+    <h3 class:list={['font-semibold leading-snug', stacked && 'mt-3 sm:text-lead']}>{person.name}</h3>
+    <p class="mt-0.5 text-sm text-text-muted">{person.career}</p>
+  </div>
+  <ul class:list={['flex gap-1', stacked ? 'mt-3' : 'col-start-2 -mb-2 -ml-3 mt-1']}>
+    {
+      networks.map(({ name, label, href }) => (
+        <li>
+          {href ? (
+            <a href={href} aria-label={`${label} de ${person.name}`} class="transition-control grid size-target place-items-center rounded-md text-text-muted hover:text-text-strong">
+              <SocialIcon name={name} />
+            </a>
+          ) : (
+            <span aria-hidden="true" class="grid size-target place-items-center text-text-muted opacity-45">
+              <SocialIcon name={name} />
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</article>
+

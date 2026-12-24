@@ -1,0 +1,36 @@
+---
+import PageHeader from '@/components/sections/PageHeader.astro';
+import MemberList from '@/components/sections/MemberList.astro';
+import Container from '@/components/ui/Container.astro';
+import Tabs from '@/components/ui/Tabs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMembers } from '@/lib/data';
+import { ArrowRight } from 'lucide-react';
+
+const members = await getMembers();
+const active = members.filter((member) => !member.graduated);
+const graduated = members.filter((member) => member.graduated);
+---
+
+<BaseLayout title="Miembros" description="Estudiantes activos y graduados que forman parte de CIAP.">
+  <PageHeader figure="miembros" title="Miembros del club" description="Carreras distintas, una misma mesa. Aquí están las personas del club, con su carrera y sus perfiles." />
+  <Container class="pb-section">
+    <h2 class="sr-only">Listado</h2>
+    <Tabs
+      label="Tipo de miembro"
+      tabs={[
+        { id: 'activos', label: `Miembros activos (${active.length})` },
+        { id: 'graduados', label: `Graduados (${graduated.length})` },
+      ]}
+    >
+      <MemberList slot="activos" id="lista-activos" members={active} />
+      <MemberList slot="graduados" id="lista-graduados" members={graduated} />
+    </Tabs>
+    <p class="mt-10 text-center">
+      ¿Buscas a quienes dirigen el club?{' '}
+      <a href="/directiva" class="inline-flex min-h-9 items-center gap-2 font-semibold text-link underline decoration-1 underline-offset-4 hover:decoration-2">
+        Ver la directiva <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
+      </a>
+    </p>
+  </Container>
+</BaseLayout>

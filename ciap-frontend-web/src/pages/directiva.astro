@@ -1,0 +1,66 @@
+---
+import PageHeader from '@/components/sections/PageHeader.astro';
+import BoardGrid from '@/components/sections/BoardGrid.astro';
+import Container from '@/components/ui/Container.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBoards } from '@/lib/data';
+import { ArrowRight, ChevronDown, History } from 'lucide-react';
+
+const [current, ...previous] = await getBoards();
+---
+
+<BaseLayout title="Directiva" description="Equipo que coordina CIAP y directivas de periodos anteriores.">
+  <PageHeader figure="directiva" title="Directiva del club" description="Detrás de cada evento hay quien lo planifica, lo organiza y llega antes que el resto.">
+    {current && <p slot="badge" class="pill">Periodo {current.period}</p>}
+  </PageHeader>
+  <Container class="pb-section">
+    <h2 class="sr-only">Directiva actual</h2>
+    {current && <BoardGrid members={current.members} />}
+
+    {
+      previous.length > 0 && (
+        <section aria-labelledby="anteriores" class="mt-14">
+          <h2 id="anteriores" class="type-h3">Directivas anteriores</h2>
+          <div class="mt-4 grid gap-3">
+            {previous.map((board) => (
+              <details class="surface-panel" name="directivas">
+                <summary class="flex min-h-14 items-center gap-3 rounded-lg px-5 font-semibold text-text-strong">
+                  <History size={20} strokeWidth={1.5} className="text-text-muted" aria-hidden="true" />
+                  Periodo {board.period}
+                  <ChevronDown size={20} strokeWidth={1.5} className="chevron ml-auto" aria-hidden="true" />
+                </summary>
+                <div class="fade-in border-t border-border p-4 sm:p-5">
+                  <BoardGrid members={board.members} />
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    <p class="mt-10 text-center">
+      ¿Buscas a todos los integrantes?{' '}
+      <a href="/miembros" class="inline-flex min-h-9 items-center gap-2 font-semibold text-link underline decoration-1 underline-offset-4 hover:decoration-2">
+        Ver los miembros <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
+      </a>
+    </p>
+  </Container>
+</BaseLayout>
+
+<style>
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.chevron) {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  details:not([open]) .fade-in {
+    transition: none;
+  }
+  details[open] summary :global(.chevron) {
+    transform: rotate(180deg);
+  }
+</style>
