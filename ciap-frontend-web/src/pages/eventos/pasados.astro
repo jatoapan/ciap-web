@@ -1,0 +1,49 @@
+---
+import Lightbox from '@/components/interactive/Lightbox';
+import ArchiveRow from '@/components/sections/ArchiveRow.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import SceneNote from '@/components/sections/SceneNote.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Filter from '@/components/ui/Filter.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAlbums, getEvents } from '@/lib/data';
+import { formatEventDate, pastEvents } from '@/lib/data/schedule';
+import { eventPhotos, toViewer } from '@/lib/viewer';
+import { ArrowRight } from 'lucide-react';
+
+const [events, albums] = await Promise.all([getEvents(), getAlbums()]);
+const past = pastEvents(events, new Date()).map((event) => ({
+  event,
+  year: formatEventDate(event.startsAt).year,
+  album: albums.find((album) => album.slug === event.album),
+}));
+const viewer = await Promise.all(past.map(({ event, album }) => toViewer(event.slug, event.title, eventPhotos(event, album))));
+const years = [...new Set(past.map(({ year }) => year))];
+---
+
+<BaseLayout title="Eventos pasados" description="Archivo de talleres, charlas y hackathones realizados por CIAP.">
+  <PageHeader figure="archivo" title="Eventos pasados" description="Lo que organizamos y lo que vivimos, con sus fotos." />
+  <Container class="pb-section">
+    <Filter name="anio" legend="Año" hideLegend target="archivo" options={years.map((year) => ({ value: year, label: year }))} />
+    <h2 class="sr-only">Archivo</h2>
+    <ul id="archivo" data-reveal-items="rise" class="mt-9">
+      {
+        past.map(({ event, year, album }) => (
+          <li data-anio={year} class="[&[hidden]]:hidden">
+            <ArchiveRow event={event} album={album} />
+          </li>
+        ))
+      }
+      <li data-filter-empty hidden={past.length > 0} class="col-span-full [&[hidden]]:hidden">
+        <EmptyState title="No hay eventos en este año" />
+      </li>
+    </ul>
+    <SceneNote photos={past.map(({ event }) => event.image)} />
+    <p class="mt-10 text-center">
+      <Button href="/galeria" variant="secondary">Ver toda la galería <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
+    </p>
+    <Lightbox client:load albums={viewer} />
+  </Container>
+</BaseLayout>

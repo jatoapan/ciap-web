@@ -1,0 +1,43 @@
+---
+import CallToAction from '@/components/sections/CallToAction.astro';
+import EventPoster from '@/components/sections/EventPoster.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import Container from '@/components/ui/Container.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Filter from '@/components/ui/Filter.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getEvents } from '@/lib/data';
+import { upcomingEvents } from '@/lib/data/schedule';
+import { eventModes, eventTypes, toOptions } from '@/lib/labels';
+
+const upcoming = upcomingEvents(await getEvents(), new Date());
+---
+
+<BaseLayout title="Próximos eventos" description="Talleres, charlas y hackathones de CIAP, abiertos a todo el público.">
+  <PageHeader figure="eventos" title="Próximos eventos" description="Abiertos a cualquier persona, sea o no de ESPOL. Aparta la fecha y trae a alguien." />
+  <Container class="pb-section">
+    <div class="flex flex-wrap gap-x-10 gap-y-5">
+      <Filter name="tipo" legend="Tipo de evento" target="agenda" options={toOptions(eventTypes)} />
+      <Filter name="modalidad" legend="Modalidad" target="agenda" allLabel="Todas" options={toOptions(eventModes)} />
+    </div>
+    <h2 class="sr-only">Agenda</h2>
+    <ul id="agenda" data-reveal-items="rise" class="mt-7 grid gap-4 lg:grid-cols-2">
+      {upcoming.map((event) => <EventPoster event={event} agenda />)}
+      <li data-filter-empty hidden={upcoming.length > 0} class="col-span-full [&[hidden]]:hidden">
+        <EmptyState title="No hay eventos programados" description="Vuelve pronto o revisa lo que hicimos antes." />
+      </li>
+    </ul>
+    {/* Quita lo que terminó después de compilar, antes de que actúe el filtro. */}
+    <script is:inline>
+      for (const row of document.querySelectorAll('#agenda > [data-ends]')) {
+        if (Date.parse(row.dataset.ends) <= Date.now()) row.remove();
+      }
+      if (!document.querySelector('#agenda > [data-ends]')) {
+        document.querySelector('#agenda > [data-filter-empty]').hidden = false;
+      }
+    </script>
+    <div class="mt-8">
+      <CallToAction figure="archivo" title="¿Buscas algo que ya pasó?" text="Ahí están los eventos anteriores, con sus fotos." href="/eventos/pasados" action="Ver eventos pasados" />
+    </div>
+  </Container>
+</BaseLayout>
