@@ -1,0 +1,123 @@
+/* Tokens de CIAP. Fuente: docs/DESIGN_SYSTEM.md */
+
+@theme {
+  /* Se anulan los valores de Tailwind para que solo exista la paleta de marca. */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  /* Superficies */
+  --color-bg: #060a16;
+  --color-surface-1: #0b1120;
+  --color-surface-2: #0f172a;
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-border-control: #64748b;
+
+  /* Texto */
+  --color-text-strong: #f8fafc;
+  --color-text: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-link: #4da3ff;
+
+  /* Acción: #006fe6 y no #007bff, para que el texto blanco cumpla AA */
+  --color-action: #006fe6;
+  --color-action-hover: #0062cc;
+  --color-on-action: #ffffff;
+
+  /* Estado */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  /* Áreas: la base lleva icono blanco; la tinta va en texto y trazos sobre oscuro */
+  --color-area-magenta: #c2257a;
+  --color-area-magenta-ink: #f47cb8;
+  --color-area-teal: #0f766e;
+  --color-area-teal-ink: #2dd4bf;
+  --color-area-violet: #7c3aed;
+  --color-area-violet-ink: #b79cfb;
+  --color-area-blue: #006fe6;
+  --color-area-blue-ink: #6db4ff;
+  --color-area-cyan: #0e7490;
+  --color-area-cyan-ink: #3fd0ea;
+  --color-area-amber: #a34a08;
+  --color-area-amber-ink: #fbb25c;
+  --color-area-rose: #be185d;
+  --color-area-rose-ink: #fb8aa9;
+
+  /* Ambiente: luz azul y magenta muy amplia en los bordes de una banda */
+  --color-ambient-blue: rgb(0 120 220 / 0.32);
+  --color-ambient-magenta: rgb(190 40 160 / 0.28);
+  --color-panel: rgb(148 163 200 / 0.08);
+
+  /* Marca: tortuga, logo y marco de la foto principal */
+  --color-brand-magenta: #e82e8a;
+  --color-brand-violet: #7c3aed;
+  --color-brand-blue: #007bff;
+
+  /* Tipografía */
+  --font-sans: 'Plus Jakarta Sans Variable', arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --text-display: clamp(1.75rem, 1rem + 5vw, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.625rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-h3--line-height: 1.25;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.4;
+
+  /* Espacio: la escala base de Tailwind ya es de 4px */
+  --spacing-gutter: clamp(1rem, 4vw, 2.5rem);
+  --spacing-section: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  --spacing-target: 2.75rem;
+
+  --container-content: 77.5rem;
+  --container-reading: 45rem;
+
+  /* Forma */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-edge: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --shadow-light: 0 0 2.5rem rgb(0 123 255 / 0.22), 0 0 5rem rgb(232 46 138 / 0.14);
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.45);
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  --duration-press: 120ms;
+  --duration-fast: 160ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --bar-height: 4.25rem;
+  --bar-gap: 0.75rem;
+  --header-height: calc(var(--bar-height) + var(--bar-gap));
+}
+
+/* Luz del fondo: la misma en todo el sitio. */
+body {
+  --glow-start: var(--color-ambient-blue);
+  --glow-end: var(--color-ambient-magenta);
+}

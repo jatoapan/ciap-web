@@ -1,0 +1,294 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Reserva la barra de desplazamiento: abrir el menú no mueve la página. */
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    background: var(--color-bg);
+    accent-color: var(--color-action);
+    scrollbar-color: var(--color-border-control) var(--color-bg);
+  }
+
+  body {
+    min-height: 100dvh;
+    background: radial-gradient(75% 42rem at 0 14rem, var(--glow-start), transparent) no-repeat,
+      radial-gradient(70% 46rem at 100% 18rem, var(--glow-end), transparent) no-repeat;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-text-strong);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-link);
+    outline-offset: var(--focus-offset);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  a,
+  button,
+  summary,
+  label:has(input) {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility type-display {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  font-weight: 650;
+}
+@utility type-h1 {
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+  letter-spacing: var(--text-h1--letter-spacing);
+  font-weight: 650;
+}
+@utility type-h2 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+  font-weight: 650;
+}
+@utility type-h3 {
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: 600;
+}
+
+/* Panel sobre el fondo: navbar, cifras, tarjetas y agenda. */
+@utility surface-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-edge);
+}
+
+/* Marco con los colores de la tortuga. Reservado a una pieza por página. */
+@utility brand-frame {
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--color-surface-2), var(--color-surface-2)) padding-box,
+    linear-gradient(135deg, var(--color-brand-blue), var(--color-brand-magenta)) border-box;
+}
+
+/* Luz alrededor de la pieza principal. Una por página. */
+@utility lit {
+  box-shadow: var(--shadow-light);
+}
+
+/* Degradado de la tortuga en parte del título de portada; en ningún otro. */
+@utility text-brand {
+  color: var(--color-link);
+  @supports (background-clip: text) {
+    color: transparent;
+    background: linear-gradient(95deg, #4da3ff, #a78bfa 45%, #f472b6) text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  @media (forced-colors: active) {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+/* Banda con luz de color en los lados; el centro queda neutro para leer. */
+@utility surface-ambient {
+  background:
+    radial-gradient(60% 90% at 0 45%, var(--glow-start), transparent),
+    radial-gradient(60% 90% at 100% 55%, var(--glow-end), transparent),
+    var(--color-surface-1);
+}
+
+/* Título de un panel, montado sobre su borde superior. */
+@utility notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Dato destacado sobre un título: reconocimiento, periodo o estado. */
+@utility pill {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background:
+    linear-gradient(90deg, #14294f, #3a1a52) padding-box,
+    linear-gradient(90deg, #35b7ff, #e85ab4) border-box;
+}
+
+@utility transition-control {
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-press) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
+
+/* Aparición corta de contenido que cambia tras pulsar. Con teclado no se usa. */
+/* Contenido que aún no entra en pantalla (scripts/motion.ts). */
+@media screen {
+  .por-entrar {
+    opacity: 0;
+  }
+}
+
+@utility fade-in {
+  transition: opacity var(--duration-fast) var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Flecha de una pieza enlazada entera: avanza al pasar el cursor. */
+@utility arrow-nudge {
+  transition: transform var(--duration-fast) var(--ease-out);
+  @media (hover: hover) and (pointer: fine) {
+    :is(.card, .event-row):hover & {
+      transform: translateX(3px);
+    }
+  }
+}
+
+/* Color de cada área, compartido por iconos, etiquetas y trazos. */
+[data-area='ia'] {
+  --area: var(--color-area-magenta);
+  --area-ink: var(--color-area-magenta-ink);
+}
+[data-area='datos'] {
+  --area: var(--color-area-teal);
+  --area-ink: var(--color-area-teal-ink);
+}
+[data-area='agentes'] {
+  --area: var(--color-area-violet);
+  --area-ink: var(--color-area-violet-ink);
+}
+[data-area='software'] {
+  --area: var(--color-area-blue);
+  --area-ink: var(--color-area-blue-ink);
+}
+[data-area='cloud'] {
+  --area: var(--color-area-cyan);
+  --area-ink: var(--color-area-cyan-ink);
+}
+[data-area='robotica'] {
+  --area: var(--color-area-amber);
+  --area-ink: var(--color-area-amber-ink);
+}
+[data-area='investigacion'] {
+  --area: var(--color-area-rose);
+  --area-ink: var(--color-area-rose-ink);
+}
+
+/* Los controles que dependen de JavaScript no se muestran si no se ejecuta.
+   Fuera de capas para ganar a utilidades como `flex` o `block`. */
+html:not(.js) [data-requires-js] {
+  display: none;
+}
+
+/* Contenido según la convocatoria; el estado se fija en <html> (BaseLayout). */
+html:not([data-convocatoria='abierta']) [data-convocatoria-es='abierta'],
+html[data-convocatoria='abierta'] [data-convocatoria-es='cerrada'],
+html:not([data-convocatoria='pronto']) [data-convocatoria-es='pronto'],
+html:not([data-convocatoria='cerrada']) [data-convocatoria-es='sin-fecha'] {
+  display: none;
+}
+
+/* Elementos que un filtro vuelve a mostrar (ver Filter.astro). */
+[data-filtered] > :not([hidden]) {
+  transition: opacity var(--duration-fast) var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Cambio de página. La cabecera queda quieta y la imagen de un proyecto pasa a su
+   ficha. Un navegador sin soporte navega con normalidad. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-fast);
+  }
+  ::view-transition-group(*) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-in-out);
+  }
+  /* Lo que no existe en la página nueva se retira antes de cruzarse con lo demás. */
+  ::view-transition-old(*):only-child {
+    animation-duration: var(--duration-press);
+  }
+  ::view-transition-group(cabecera) {
+    z-index: 1;
+    animation: none;
+  }
+  ::view-transition-old(cabecera) {
+    display: none;
+  }
+  ::view-transition-new(cabecera) {
+    animation: none;
+  }
+}
