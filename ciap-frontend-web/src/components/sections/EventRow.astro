@@ -1,0 +1,76 @@
+---
+import Badge from '@/components/ui/Badge.astro';
+import { formatEventDate } from '@/lib/data/schedule';
+import { eventModes, eventPlace, eventTypes as types } from '@/lib/labels';
+import type { ClubEvent } from '@/types/domain';
+import { ArrowRight } from 'lucide-react';
+
+interface Props {
+  event: ClubEvent;
+  past?: boolean;
+  /** Añade el resumen. */
+  detailed?: boolean;
+  /** Sin botón, para columnas estrechas. */
+  compact?: boolean;
+  hidden?: boolean;
+}
+
+const { event, past = false, detailed = false, compact = false, hidden = false } = Astro.props;
+const date = formatEventDate(event.startsAt);
+---
+
+<li
+  data-ends={event.endsAt}
+  hidden={hidden}
+  data-tipo={event.type}
+  class="event-row surface-panel transition-control relative grid items-center gap-x-6 gap-y-3 p-4 hover:border-border-control hover:bg-surface-2 sm:grid-cols-[5.5rem_1fr_auto] sm:px-6 sm:py-5 [&[hidden]]:hidden"
+>
+  <time datetime={event.startsAt} class="flex items-center gap-3 sm:block sm:text-center">
+    <span class="sr-only">{date.full}, {date.time}</span>
+    <span aria-hidden="true" class:list={['day block font-bold leading-none', past ? 'text-text' : 'upcoming']} data-area={types[event.type].area}>{date.day}</span>
+    <span aria-hidden="true" class="text-sm text-text-muted sm:mt-1.5 sm:block">
+      <span class="capitalize">{date.month}</span> {date.year}
+    </span>
+  </time>
+  <div class="min-w-0 sm:border-l sm:border-border-control/50 sm:pl-6">
+    <h3 class="text-lead font-semibold leading-snug">
+      <a href={`/eventos/${event.slug}`} class="row-link">{event.title}</a>
+    </h3>
+    <p class="mt-0.5 text-sm text-text-muted">{date.time}, {eventPlace(event)}</p>
+    {detailed && <p class="mt-2 max-w-[70ch]">{event.summary}</p>}
+    <p class="mt-2.5 flex flex-wrap gap-2">
+      <Badge area={types[event.type].area}>{types[event.type].label}</Badge>
+      <Badge>{eventModes[event.mode]}</Badge>
+      {past && <Badge>Finalizado</Badge>}
+    </p>
+  </div>
+  {/* El enlace del título ya cubre la fila; esto solo lo hace visible. */}
+  {!compact && <span aria-hidden="true" class="hidden min-h-10 items-center gap-2 rounded-md border border-border-control px-4 text-sm font-semibold text-text-strong sm:inline-flex">
+    Ver detalles <ArrowRight className="arrow-nudge" size={18} strokeWidth={1.5} />
+  </span>}
+</li>
+
+<style>
+  .upcoming {
+    color: var(--area-ink);
+  }
+  .day {
+    font-size: 2.5rem;
+    letter-spacing: -0.02em;
+  }
+  .row-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .event-row:has(.row-link:active) {
+    transform: scale(0.99);
+  }
+  .row-link:focus-visible {
+    outline: none;
+  }
+  .event-row:has(.row-link:focus-visible) {
+    outline: var(--focus-width) solid var(--color-link);
+    outline-offset: -2px;
+  }
+</style>
