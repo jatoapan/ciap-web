@@ -1,4 +1,10 @@
-import { area } from './area';
+import { album } from './album';
+import { board } from './board';
+import { event } from './event';
+import { partner } from './partner';
+import { person } from './person';
+import { project } from './project';
+import { about, home, recruitment } from './singletons';
 
-/** El resto de documentos se añade en la ETAPA 4. */
-export const schemaTypes = [area];
+export const schemaTypes = [event, album, project, person, board, partner, recruitment, home, about];
+export const singletons = ['recruitment', 'home', 'about'];

@@ -10,7 +10,8 @@
     "validate": "sanity schema validate"
   },
   "dependencies": {
-    "@sanity/vision": "7.1.0",
+    "@sanity/icons": "5.4.1",
+    "@sanity/locale-es-es": "1.2.42",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sanity": "7.1.0",
