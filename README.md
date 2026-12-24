@@ -18,6 +18,17 @@ npm run dev:cms    # Studio; necesita un proyecto de Sanity conectado
 
 No hace falta configurar nada: sin `.env`, el sitio usa datos mock. Los componentes base se ven en `/sistema`, que solo existe en desarrollo.
 
+## Contenido con Sanity
+
+El editor está en `ciap-cms` y la guía para quien lo use, en [`ciap-cms/GUIA.md`](ciap-cms/GUIA.md). Para conectarlo:
+
+1. Crea un proyecto en [sanity.io/manage](https://www.sanity.io/manage) con un dataset público llamado `production`.
+2. Copia `ciap-cms/.env.example` como `ciap-cms/.env` y pon el identificador del proyecto.
+3. Abre el editor con `npm run dev:cms` y publica **Convocatoria**, **Portada** y **Nosotros**: la web las necesita.
+4. En `ciap-frontend-web/.env` pon `DATA_SOURCE=sanity` y el mismo identificador.
+
+Con `DATA_SOURCE=sanity` la web nunca muestra datos de ejemplo: si no puede leer el CMS, la compilación falla. Es un sitio estático, así que los cambios se ven al volver a compilar.
+
 ## Comprobaciones
 
 ```sh
