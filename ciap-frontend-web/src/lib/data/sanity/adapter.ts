@@ -7,10 +7,12 @@ import type {
   ClubEvent,
   EventCategory,
   Member,
+  Metric,
   Partner,
   Photo,
   Project,
   ProjectStatus,
+  Recruitment,
 } from '@/types/domain';
 import { createImageUrlBuilder, type SanityImageCrop, type SanityImageHotspot } from '@sanity/image-url';
 import { clubPhotosOf } from '../albums';
@@ -39,6 +41,7 @@ interface RawPerson {
 
 export interface RawContent {
   events: {
+    createdAt: string;
     title: string;
     category: EventCategory;
     audience: Audience;
@@ -147,7 +150,7 @@ export function uniqueSlugs(titles: string[], reserved: string[] = []): string[]
 function adaptEvents(raw: RawContent): ClubEvent[] {
   // `/eventos/pasados` ya es una página del sitio.
   const slugs = uniqueSlugs(raw.events.map(({ title }) => title), ['pasados']);
-  return raw.events.map(({ image, photos, registrationUrl, ...event }, index) => {
+  return raw.events.map(({ createdAt: _, image, photos, registrationUrl, ...event }, index) => {
     const main = toPhoto(image, `Imagen del evento «${event.title}»`);
     return {
       ...event,
@@ -195,8 +198,25 @@ const adaptMembers = (raw: RawContent): Member[] =>
     .filter(({ role }) => role !== 'docente')
     .map((person) => ({ ...toProfile(person), graduated: person.role === 'graduado' }));
 
-export function adaptContent(raw: RawContent): Content {
-  const { recruitment, metrics } = raw;
+function adaptRecruitment(raw: RawContent): Recruitment | undefined {
+  if (!raw.recruitment) return undefined;
+  const { formUrl, ...dates } = raw.recruitment;
+  return { ...dates, ...(formUrl && { formUrl }) };
+}
+
+function adaptMetrics({ metrics }: RawContent): Metric[] | undefined {
+  if (!metrics) return undefined;
+  return [
+    { value: metrics.followers, label: 'Seguidores en Instagram' },
+    { value: metrics.members, label: 'Miembros y graduados' },
+    { value: metrics.events, label: 'Eventos realizados' },
+  ];
+}
+
+/** Sin `spare`, las fichas únicas son obligatorias. */
+export function adaptContent(raw: RawContent, spare?: Pick<Content, 'recruitment' | 'metrics' | 'texts'>): Content {
+  const recruitment = adaptRecruitment(raw) ?? spare?.recruitment;
+  const metrics = adaptMetrics(raw) ?? spare?.metrics;
   if (!recruitment || !metrics) {
     const missing = Object.entries({ Convocatoria: recruitment, 'El club en cifras': metrics })
       .filter(([, value]) => !value)
@@ -214,19 +234,10 @@ export function adaptContent(raw: RawContent): Content {
       const photo = toPhoto(logo, name, 'png');
       return { name, ...(photo && { logo: photo }), ...(href && { href }) };
     }),
-    recruitment: {
-      period: recruitment.period,
-      opensAt: recruitment.opensAt,
-      closesAt: recruitment.closesAt,
-      ...(recruitment.formUrl && { formUrl: recruitment.formUrl }),
-    },
-    metrics: [
-      { value: metrics.followers, label: 'Seguidores en Instagram' },
-      { value: metrics.members, label: 'Miembros y graduados' },
-      { value: metrics.events, label: 'Eventos realizados' },
-    ],
+    recruitment,
+    metrics,
     clubPhotos: clubPhotosOf(events),
-    texts: mergeTexts(raw.texts),
+    texts: !raw.texts && spare ? spare.texts : mergeTexts(raw.texts),
     // Las fotos del CMS son del club: no hay terceros a quienes dar crédito.
     creditedPhotos: [],
   };

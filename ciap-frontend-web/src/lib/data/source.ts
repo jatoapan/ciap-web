@@ -1,4 +1,4 @@
-export type DataSource = 'mock' | 'sanity';
+export type DataSource = 'mock' | 'mixed' | 'sanity';
 
 export interface DataSourceEnv {
   DATA_SOURCE: DataSource;
@@ -8,13 +8,14 @@ export interface DataSourceEnv {
 /**
  * Decide de dónde salen los datos.
  *
- * Nunca pasa de Sanity a mocks por su cuenta: si la configuración está
- * incompleta falla, para no publicar datos ficticios como si fueran reales.
+ * `mixed` completa con ejemplos lo que aún no se ha publicado; `sanity` muestra solo lo real.
+ * Ninguno cambia de modo por su cuenta: si la configuración está incompleta o Sanity
+ * no responde, falla.
  */
 export function resolveDataSource(env: DataSourceEnv): DataSource {
-  if (env.DATA_SOURCE === 'sanity' && !env.SANITY_PROJECT_ID?.trim()) {
+  if (env.DATA_SOURCE !== 'mock' && !env.SANITY_PROJECT_ID?.trim()) {
     throw new Error(
-      'DATA_SOURCE=sanity necesita SANITY_PROJECT_ID. Complétalo en .env o usa DATA_SOURCE=mock.',
+      `DATA_SOURCE=${env.DATA_SOURCE} necesita SANITY_PROJECT_ID. Complétalo en .env o usa DATA_SOURCE=mock.`,
     );
   }
   return env.DATA_SOURCE;

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as options from '../../../ciap-cms/schemas/options';
 import { areas } from '../../src/config/club';
 import { adaptContent, uniqueSlugs, type RawContent } from '../../src/lib/data/sanity/adapter';
+import { mixContent } from '../../src/lib/data/sanity/mix';
 import { contentQuery } from '../../src/lib/data/sanity/query';
 import { defaultTexts } from '../../src/config/texts';
 import { albumsOf, clubPhotosOf } from '../../src/lib/data/albums';
@@ -10,8 +11,9 @@ import { audiences, eventCategories, projectStatuses } from '../../src/lib/label
 import { dataset } from './sanity.fixture';
 
 /** Ejecuta la consulta real contra documentos de prueba, sin conexión. */
-const load = async (docs: object[] = dataset) =>
-  adaptContent((await (await evaluate(parse(contentQuery), { dataset: docs })).get()) as RawContent);
+const query = async (docs: object[]) =>
+  (await (await evaluate(parse(contentQuery), { dataset: docs })).get()) as RawContent;
+const load = async (docs: object[] = dataset) => adaptContent(await query(docs));
 
 describe('contenido de Sanity', () => {
   it('crea direcciones únicas y no pisa la página de eventos pasados', async () => {
@@ -71,6 +73,55 @@ describe('contenido de Sanity', () => {
   it('acepta un CMS recién creado, solo con las fichas únicas', async () => {
     const content = await load(dataset.filter(({ _id }) => ['recruitment', 'metrics'].includes(_id)));
     expect(content).toMatchObject({ events: [], projects: [], members: [], boards: [], partners: [] });
+  });
+});
+
+describe('modo mixto', () => {
+  const now = new Date('2027-06-01T12:00:00Z');
+  const only = (...ids: string[]) => dataset.filter(({ _id }) => ids.includes(_id) || _id.startsWith('image-'));
+  /** Ejemplos: los mismos documentos con otros títulos. */
+  const examples = async () => {
+    const content = await load();
+    const rename = <T extends { slug: string }>(list: T[]) => list.map((item) => ({ ...item, slug: `ejemplo-${item.slug}` }));
+    return { ...content, events: rename(content.events), projects: rename(content.projects), creditedPhotos: content.clubPhotos };
+  };
+  const mix = async (...ids: string[]) => mixContent(await query(only(...ids)), await examples(), now);
+  const slugs = (list: { slug: string }[]) => list.map(({ slug }) => slug);
+
+  it('sin nada publicado muestra todos los ejemplos', async () => {
+    const { content, pending } = await mix();
+    expect(content).toEqual(expect.objectContaining({ projects: (await examples()).projects, boards: (await examples()).boards }));
+    expect(content.events).toHaveLength(4);
+    expect(pending).toHaveLength(10);
+  });
+
+  it('lo publicado reemplaza los ejemplos solo de su sección', async () => {
+    const { content, pending } = await mix('p1', 'm1', 'metrics');
+    expect(slugs(content.projects)).toEqual(['proyecto-uno']);
+    expect(content.members.map(({ name }) => name)).toEqual(['Zoe Álvarez Prueba', 'Beto Prueba']);
+    expect(content.events).toHaveLength(4);
+    expect(pending).toEqual(['Próximos eventos', 'Eventos pasados', 'Graduados', 'Directivas', 'Aliados', 'Vida en el club', 'Convocatoria']);
+  });
+
+  it('separa la agenda de los eventos pasados', async () => {
+    const past = { ...dataset.find(({ _id }) => _id === 'e1'), _createdAt: '2027-01-01T00:00:00Z' };
+    const added = mixContent(await query([...only(), past]), await examples(), now).content;
+    expect(slugs(added.events)).toEqual(['taller-de-vision', 'ejemplo-taller-de-vision-2', 'ejemplo-pasados-2']);
+    const announced = (await mix('e2')).content;
+    expect(slugs(announced.events)).toEqual(['taller-de-vision', 'ejemplo-taller-de-vision', 'ejemplo-feria']);
+  });
+
+  it('cuando termina un evento anunciado, la agenda no vuelve a los ejemplos', async () => {
+    const later = new Date('2028-03-20T12:00:00Z');
+    const { content, pending } = mixContent(await query(only('e2')), await examples(), later);
+    expect(slugs(content.events)).toEqual(['taller-de-vision']);
+    expect(pending).not.toContain('Próximos eventos');
+  });
+
+  it('con todo publicado no queda ningún ejemplo', async () => {
+    const { content, pending } = mixContent(await query(dataset), await examples(), now);
+    expect(pending).toEqual([]);
+    expect(content).toEqual(await load());
   });
 });
 

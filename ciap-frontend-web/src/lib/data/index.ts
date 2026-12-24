@@ -9,10 +9,14 @@ import { resolveDataSource } from './source';
 
 const source = resolveDataSource({ DATA_SOURCE, SANITY_PROJECT_ID });
 
-export const usesMockData = source === 'mock';
+/** Con datos de ejemplo, aunque sean pocos, la web no se ofrece a los buscadores. */
+export const usesMockData = source !== 'sanity';
 
-const load = async (): Promise<Content> =>
-  usesMockData ? (await import('@/mocks')).mockContent : (await import('./sanity')).loadSanity();
+async function load(): Promise<Content> {
+  if (source === 'sanity') return (await import('./sanity')).loadSanity();
+  const { mockContent } = await import('@/mocks');
+  return source === 'mock' ? mockContent : (await import('./sanity')).loadMixed(mockContent);
+}
 
 let cached: Promise<Content> | undefined;
 

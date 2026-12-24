@@ -4,7 +4,7 @@ const person = `{ firstNames, lastNames, faculty, career, otherCareer, role, lin
 
 export const contentQuery = `{
   "events": *[_type == "event"] | order(_createdAt asc) {
-    title, category, audience, startsAt, endsAt, place, summary, registrationUrl,
+    "createdAt": _createdAt, title, category, audience, startsAt, endsAt, place, summary, registrationUrl,
     "image": image ${photo}, "photos": photos[] ${photo}
   },
   "projects": *[_type == "project"] | order(_createdAt asc) {

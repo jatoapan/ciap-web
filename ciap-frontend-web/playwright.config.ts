@@ -19,7 +19,7 @@ export default defineConfig({
     // --ignore-lock mantiene el servidor en primer plano: si no, Astro lo pasa a
     // segundo plano cuando lo ejecuta un agente y Playwright se queda esperando.
     command: `npx astro build --outDir dist-test && npx astro preview --outDir dist-test --port ${port} --ignore-lock`,
-    env: { SHOW_SANDBOX: 'true' },
+    env: { SHOW_SANDBOX: 'true', DATA_SOURCE: 'mock' },
     // Se espera el mensaje del servidor en vez de sondear el puerto: en WSL2 una
     // conexión a un puerto cerrado puede quedar en espera y bloquear la ejecución.
     wait: { stdout: new RegExp(`localhost:${port}`) },

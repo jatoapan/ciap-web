@@ -34,7 +34,7 @@ export default defineConfig({
       DATA_SOURCE: envField.enum({
         context: 'server',
         access: 'public',
-        values: ['mock', 'sanity'],
+        values: ['mock', 'mixed', 'sanity'],
         default: 'mock',
       }),
       SANITY_PROJECT_ID: envField.string({ context: 'server', access: 'public', optional: true }),
