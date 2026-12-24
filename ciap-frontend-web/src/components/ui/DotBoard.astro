@@ -1,0 +1,29 @@
+---
+/**
+ * Tablero de puntos: el dibujo común de portada, encabezados y cierres.
+ * Llena su contenedor (que debe estar posicionado) y enciende la figura dentro de `box`.
+ * Es decorativo: lo que cuenta se escribe siempre al lado.
+ */
+import figures, { type Figure } from '@/lib/dot-figures';
+
+interface Props {
+  /** La primera se enciende sola; las demás, con `show(índice)` o al pulsar el tablero. */
+  show: { figure: Figure; tint?: string | undefined }[];
+  /** Id del elemento que marca dónde va la figura. Sin él ocupa todo el tablero. */
+  box?: string;
+  /** Puntos por lado de la figura. */
+  cells?: number;
+  class?: string;
+}
+
+const { show, box, cells = 40, class: className } = Astro.props;
+const data = show.map(({ figure, tint }) => ({ src: figures[figure], tint }));
+---
+
+<ciap-dots data-requires-js data-figures={JSON.stringify(data)} data-box={box} data-cells={cells} aria-hidden="true" class:list={['block', className]}>
+  <canvas class="block size-full"></canvas>
+</ciap-dots>
+
+<script>
+  import '@/scripts/dot-board';
+</script>
