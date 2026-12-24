@@ -1,10 +1,10 @@
-import { album } from './album';
 import { board } from './board';
 import { event } from './event';
 import { partner } from './partner';
 import { person } from './person';
 import { project } from './project';
-import { about, home, recruitment } from './singletons';
+import { metrics, recruitment } from './singletons';
+import { texts } from './texts';
 
-export const schemaTypes = [event, album, project, person, board, partner, recruitment, home, about];
-export const singletons = ['recruitment', 'home', 'about'];
+export const schemaTypes = [event, project, person, board, partner, recruitment, metrics, texts];
+export const singletons = ['recruitment', 'metrics', 'texts'];

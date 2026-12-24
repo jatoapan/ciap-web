@@ -10,14 +10,14 @@ export const board = defineType({
     defineField({
       name: 'period',
       title: 'Periodo',
-      description: 'Por ejemplo: 2026-2027. La web muestra primero la más reciente.',
+      description: 'Por ejemplo: 2026-2027. La más reciente sale primero.',
       type: 'string',
       validation: (rule) => rule.required().regex(/^\d{4}[-–]\d{4}$/).error('Escríbelo así: 2026-2027.'),
     }),
     defineField({
       name: 'members',
       title: 'Integrantes',
-      description: 'En el orden en que deben salir. Arrástralos para cambiarlo.',
+      description: 'Elige a cada quien de Personas y escribe su cargo. Salen en este orden; arrástralos para cambiarlo.',
       type: 'array',
       of: [
         defineArrayMember({
@@ -34,7 +34,10 @@ export const board = defineType({
               validation: (rule) => rule.required(),
             }),
           ],
-          preview: { select: { title: 'person.name', subtitle: 'role', media: 'person.photo' } },
+          preview: {
+            select: { first: 'person.firstNames', last: 'person.lastNames', subtitle: 'role', media: 'person.photo' },
+            prepare: ({ first, last, subtitle, media }) => ({ title: [first, last].filter(Boolean).join(' '), subtitle, media }),
+          },
         }),
       ],
       validation: (rule) => rule.required().min(1),

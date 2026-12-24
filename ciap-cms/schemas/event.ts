@@ -1,7 +1,7 @@
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { defineField, defineType } from 'sanity';
-import { guayaquil, linkField, photoField } from './fields';
-import { eventModes, eventTypes } from './options';
+import { endField, imageField, linkField, photosField, startField } from './fields';
+import { audiences, eventCategories } from './options';
 
 export const event = defineType({
   name: 'event',
@@ -9,54 +9,53 @@ export const event = defineType({
   type: 'document',
   icon: CalendarIcon,
   fields: [
-    defineField({ name: 'title', title: 'Nombre del evento', type: 'string', validation: (rule) => rule.required().max(80) }),
+    defineField({ name: 'title', title: 'Nombre', type: 'string', validation: (rule) => rule.required().max(80) }),
     defineField({
-      name: 'type',
-      title: 'Tipo',
+      name: 'category',
+      title: 'Categoría',
+      description: 'Si reúne charlas, talleres y concursos a la vez, elige «Conferencia o jornada».',
       type: 'string',
-      options: { list: eventTypes, layout: 'radio', direction: 'horizontal' },
+      options: { list: eventCategories },
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'mode',
-      title: 'Modalidad',
+      name: 'audience',
+      title: 'Dirigido a',
       type: 'string',
-      initialValue: 'presencial',
-      options: { list: eventModes, layout: 'radio', direction: 'horizontal' },
+      initialValue: 'publico',
+      options: { list: audiences, layout: 'radio', direction: 'horizontal' },
       validation: (rule) => rule.required(),
     }),
-    defineField({ name: 'startsAt', title: 'Empieza', type: 'datetime', options: guayaquil, validation: (rule) => rule.required() }),
-    defineField({
-      name: 'endsAt',
-      title: 'Termina',
-      description: 'Pasada esta hora, el evento se mueve solo a «Eventos pasados».',
-      type: 'datetime',
-      options: guayaquil,
-      validation: (rule) => rule.required().min(rule.valueOfField('startsAt')).error('Debe ser posterior a la hora en que empieza.'),
-    }),
+    startField('startsAt', 'Inicio'),
+    endField('endsAt', 'Fin', 'startsAt', 'Después de esta hora, pasa solo a «Eventos pasados».'),
     defineField({
       name: 'place',
       title: 'Lugar',
-      description: 'Si lo dejas vacío, la web dice «Lugar por confirmar».',
+      description: 'Por ejemplo: «Aula 101», «Zoom» o «Aula 101 y Zoom». No pongas aquí el enlace de la reunión.',
       type: 'string',
-      hidden: ({ document }) => document?.['mode'] === 'virtual',
+      validation: (rule) => rule.required().max(80),
     }),
     defineField({
       name: 'summary',
       title: 'Descripción',
-      description: 'Dos o tres frases: qué se hará y qué hace falta llevar.',
+      description: 'Dos o tres frases: de qué trata y qué incluye.',
       type: 'text',
-      rows: 3,
-      validation: (rule) => rule.required().max(300),
+      rows: 4,
+      validation: (rule) => rule.required().max(400),
     }),
-    photoField({ name: 'image', title: 'Foto o afiche (opcional)' }),
-    linkField('registrationUrl', 'Enlace de registro (opcional)', 'Sin enlace, el registro es por correo.'),
+    imageField('image', 'Imagen principal (opcional)', 'Afiche o foto. Si falta, la web pone un dibujo de puntos.'),
+    linkField('registrationUrl', 'Enlace de registro (opcional)', 'Solo si hay que inscribirse. Sin enlace no hay botón.'),
+    photosField(
+      'photos',
+      'Galería de fotos (opcional)',
+      'Súbelas cuando termine; puedes arrastrarlas todas a la vez. Salen en el evento, en la galería y en la portada.',
+    ),
   ],
   preview: {
-    select: { title: 'title', date: 'startsAt', media: 'image' },
-    prepare: ({ title, date, media }) => ({
+    select: { title: 'title', date: 'startsAt', media: 'image', photo: 'photos.0' },
+    prepare: ({ title, date, media, photo }) => ({
       title,
-      media,
+      media: media ?? photo,
       subtitle: date && new Intl.DateTimeFormat('es-EC', { dateStyle: 'long', timeZone: 'America/Guayaquil' }).format(new Date(date)),
     }),
   },

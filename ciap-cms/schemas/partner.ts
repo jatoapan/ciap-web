@@ -1,5 +1,6 @@
 import { HeartIcon } from '@sanity/icons/Heart';
 import { defineField, defineType } from 'sanity';
+import { linkField } from './fields';
 
 export const partner = defineType({
   name: 'partner',
@@ -16,6 +17,7 @@ export const partner = defineType({
       options: { accept: 'image/png' },
       validation: (rule) => rule.required().assetRequired(),
     }),
+    linkField('href', 'Sitio web (opcional)'),
   ],
   preview: { select: { title: 'name', media: 'logo' } },
 });
