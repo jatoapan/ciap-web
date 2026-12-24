@@ -1,5 +1,5 @@
 import type { LightboxAlbum } from '@/components/interactive/Lightbox';
-import type { Album, ClubEvent, Photo } from '@/types/domain';
+import type { ClubEvent, Photo } from '@/types/domain';
 import { getImage } from 'astro:assets';
 
 /** Versión grande de una foto, con su crédito. */
@@ -30,8 +30,8 @@ export const toViewer = async (
 
 const address = ({ src }: Photo) => (typeof src === 'string' ? src : src.src);
 
-/** Portada y fotos del álbum de un evento, sin repetir. */
-export function eventPhotos(event: ClubEvent, album?: Album): Photo[] {
-  const all = [...(event.image ? [event.image] : []), ...(album?.photos ?? [])];
+/** Imagen principal y fotos de un evento, sin repetir. */
+export function eventPhotos({ image, photos }: ClubEvent): Photo[] {
+  const all = [...(image ? [image] : []), ...photos];
   return all.filter((photo, index) => all.findIndex((other) => address(other) === address(photo)) === index);
 }

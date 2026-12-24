@@ -1,10 +1,4 @@
-import type { Achievement, Area } from '@/types/domain';
-
-/** Confirmados en el brief. */
-export const achievements: Achievement[] = [
-  { title: '3.º Mejor Club ESPOL', period: '2024–2025' },
-  { title: '3.º Mejor Club ESPOL', period: '2025–2026' },
-];
+import type { Area } from '@/types/domain';
 
 /** Áreas definidas con CIAP. Nombran el campo, no la herramienta: AWS o n8n son tecnologías del proyecto. */
 export const areas: Area[] = [

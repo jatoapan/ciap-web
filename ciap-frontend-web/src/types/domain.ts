@@ -2,7 +2,7 @@
 import type { ImageMetadata } from 'astro';
 
 export interface SocialLink {
-  name: 'instagram' | 'linkedin' | 'youtube' | 'github';
+  name: 'instagram' | 'linkedin' | 'youtube' | 'github' | 'tiktok' | 'linktree';
   label: string;
   href: string;
 }
@@ -41,11 +41,6 @@ export interface Area {
   topics: string[];
 }
 
-export interface Achievement {
-  title: string;
-  period: string;
-}
-
 export interface Metric extends Mockable {
   value: string;
   label: string;
@@ -59,34 +54,52 @@ export interface Project extends Mockable {
   area: AreaSlug;
   /** Hasta dos áreas más. El proyecto también sale al filtrar por ellas. */
   alsoIn?: [AreaSlug] | [AreaSlug, AreaSlug];
+  status: ProjectStatus;
+  /** AAAA-MM: cuándo terminó, o cuándo empezó si sigue en desarrollo. */
+  date: string;
+  /** Un párrafo por elemento. */
+  about: string[];
+  team: string[];
   technologies: string[];
-  image: Photo;
-  featured: boolean;
-  problem: string;
-  solution: string[];
-  authors: string[];
+  /** La primera es la principal. Sin ninguna se dibuja la figura de su área. */
+  images: Photo[];
   repoUrl?: string;
   demoUrl?: string;
 }
 
-export type EventType = 'taller' | 'charla' | 'hackathon' | 'convocatoria';
+export type ProjectStatus = 'desarrollo' | 'terminado';
 
-export type EventMode = 'presencial' | 'virtual' | 'hibrido';
+export type EventCategory =
+  | 'taller'
+  | 'curso'
+  | 'charla'
+  | 'competencia'
+  | 'jornada'
+  | 'feria'
+  | 'visita'
+  | 'presentacion'
+  | 'induccion'
+  | 'reconocimiento'
+  | 'integracion'
+  | 'social'
+  | 'otra';
+
+export type Audience = 'publico' | 'espol' | 'miembros';
 
 export interface ClubEvent extends Mockable {
   slug: string;
   title: string;
-  type: EventType;
-  mode: EventMode;
+  category: EventCategory;
+  audience: Audience;
   /** ISO 8601 con zona horaria. */
   startsAt: string;
   endsAt: string;
-  /** Vacío si es virtual. */
-  place?: string;
+  /** Aula, plataforma o ambas. */
+  place: string;
   summary: string;
   image?: Photo;
-  /** Álbum de la galería con sus fotos. */
-  album?: string;
+  /** Fotos de lo que pasó. Forman su álbum en la galería. */
+  photos: Photo[];
   registrationUrl?: string;
 }
 
@@ -99,6 +112,8 @@ export interface Partner extends Mockable {
 interface Profile extends Mockable {
   name: string;
   career: string;
+  /** Sigla, p. ej. FIEC. */
+  faculty?: string;
   photo?: Photo;
   github?: string;
   linkedin?: string;
@@ -117,25 +132,12 @@ export interface Member extends Profile {
   graduated: boolean;
 }
 
-export interface Milestone extends Mockable {
-  period: string;
-  title: string;
-  description: string;
-}
-
-export interface ClubProfile extends Mockable {
-  history: Milestone[];
-  mission: string;
-  vision: string;
-}
-
-export type AlbumCategory = 'i3awards' | 'talleres' | 'delegaciones' | 'hackathones';
-
-export interface Album extends Mockable {
+/** Las fotos de un evento en la galería. Comparte su `slug`. */
+export interface Album {
   slug: string;
   title: string;
-  category: AlbumCategory;
-  year: number;
+  category: EventCategory;
+  year: string;
   photos: Photo[];
 }
 

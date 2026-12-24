@@ -1,11 +1,10 @@
 import type { Content } from '@/lib/data/content';
-import { albums, boards, members, profile, recruitment } from './club';
+import { boards, members, recruitment, texts } from './club';
 import { clubPhotos, events, metrics, partners, projects } from './home';
 import { allPhotos } from './photos';
 
 export const mockContent: Content = {
   events,
-  albums,
   projects,
   members,
   boards,
@@ -13,6 +12,6 @@ export const mockContent: Content = {
   recruitment,
   metrics,
   clubPhotos,
-  profile,
+  texts,
   creditedPhotos: allPhotos,
 };

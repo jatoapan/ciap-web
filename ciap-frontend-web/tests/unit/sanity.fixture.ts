@@ -18,43 +18,47 @@ const doc = (_type: string, _id: string, fields: object) => ({
 const event = (id: string, title: string, day: string, extra = {}) =>
   doc('event', id, {
     title,
-    type: 'taller',
-    mode: 'presencial',
+    category: 'taller',
+    audience: 'publico',
     startsAt: `${day}T21:00:00.000Z`,
     endsAt: `${day}T23:00:00.000Z`,
+    place: 'Aula 1',
     summary: 'Descripción de prueba.',
     ...extra,
   });
-const project = (id: string, title: string, extra = {}) =>
+const project = (id: string, title: string, date: string, extra = {}) =>
   doc('project', id, {
     title,
-    area: 'ia',
+    areas: ['ia'],
+    status: 'terminado',
+    date,
     summary: 'Resumen de prueba.',
-    image: image(),
-    problem: 'Problema de prueba.',
-    solution: ['Paso uno.', 'Paso dos.'],
-    authors: ['Persona Uno'],
+    about: 'Problema de prueba.\n\nSolución de prueba.',
+    team: ['Persona Uno'],
+    technologies: ['Python'],
     ...extra,
   });
+const person = (id: string, firstNames: string, lastNames: string, extra = {}) =>
+  doc('person', id, { firstNames, lastNames, faculty: 'FIEC', career: 'Computación', role: 'activo', ...extra });
+const photos = (count: number) => Array.from({ length: count }, (_, index) => image({ _key: String(index) }));
 
 export const dataset = [
   asset,
-  event('e1', 'Taller de Visión', '2026-03-10', { image: image({ alt: 'Personas en un aula' }) }),
-  event('e2', 'Taller de Visión', '2028-03-10', { mode: 'virtual', place: 'Aula 1', registrationUrl: 'https://example.com/registro' }),
-  event('e3', 'Pasados', '2028-04-10', { type: 'charla', place: 'Aula 2', image: { _type: 'image' } }),
-  doc('album', 'a1', { title: 'Fotos del taller', category: 'talleres', year: 2026, event: ref('e1'), photos: [image({ _key: '1' }), image({ _key: '2' })] }),
-  doc('album', 'a2', { title: 'Sin fotos', category: 'i3awards', year: 2027, photos: [{ _type: 'image', _key: '1' }] }),
-  project('p1', 'Proyecto uno'),
-  project('p2', 'Proyecto dos', { alsoIn: ['ia', 'datos'], technologies: ['Python'], repoUrl: 'https://github.com/example/dos' }),
-  project('p3', 'Proyecto tres'),
-  project('p4', 'Proyecto cuatro', { alsoIn: ['cloud', 'software'] }),
-  doc('person', 'm1', { name: 'Ana Prueba', career: 'Computación', group: 'activo', photo: image({ hotspot: { x: 0.5, y: 0.2, width: 0.4, height: 0.4 } }), linkedin: 'https://www.linkedin.com/in/example' }),
-  doc('person', 'm2', { name: 'Beto Prueba', career: 'computacion', group: 'graduado' }),
-  doc('person', 'm3', { name: 'Docente Prueba', career: 'FIEC', group: 'docente' }),
+  event('e1', 'Taller de Visión', '2026-03-10', { image: image({ alt: 'Personas en un aula' }), photos: photos(2) }),
+  event('e2', 'Taller de Visión', '2028-03-10', { audience: 'miembros', place: 'Zoom', registrationUrl: 'https://example.com/registro' }),
+  event('e3', 'Pasados', '2028-04-10', { category: 'jornada', endsAt: '2028-04-12T23:00:00.000Z', image: { _type: 'image' } }),
+  event('e4', 'Feria', '2026-08-10', { category: 'feria', photos: [...photos(1), { _type: 'image', _key: 'x' }] }),
+  project('p1', 'Proyecto uno', '2025-05-01'),
+  project('p2', 'Proyecto dos', '2026-11-20', { areas: ['ia', 'datos'], images: photos(2), repoUrl: 'https://github.com/example/dos' }),
+  project('p3', 'Proyecto tres', '2026-02-10', { status: 'desarrollo' }),
+  project('p4', 'Proyecto cuatro', '2026-07-10', { areas: ['robotica', 'cloud', 'software'], images: photos(1) }),
+  person('m1', 'Zoe', 'Álvarez Prueba', { photo: image({ hotspot: { x: 0.5, y: 0.2, width: 0.4, height: 0.4 } }), linkedin: 'https://www.linkedin.com/in/example' }),
+  person('m2', 'Beto', 'Prueba', { role: 'graduado', career: 'otra', otherCareer: 'Física' }),
+  person('m3', 'Docente', 'Prueba', { role: 'docente' }),
   doc('board', 'b1', { period: '2025-2026', members: [{ role: 'Presidente', person: ref('m2') }] }),
   doc('board', 'b2', { period: '2026–2027', members: [{ role: 'Tutor', person: ref('m3') }, { role: 'Presidente', person: ref('m1') }, { role: 'Tesorería', person: ref('borrada') }] }),
-  doc('partner', 'al1', { name: 'Aliado de prueba', logo: image() }),
+  doc('partner', 'al1', { name: 'Aliado de prueba', logo: image(), href: 'https://example.com' }),
   doc('recruitment', 'recruitment', { period: '2027-1', opensAt: '2027-05-03T05:00:00.000Z', closesAt: '2027-05-16T04:59:00.000Z' }),
-  doc('home', 'home', { followers: '+1.7K', people: '+40', activities: '+25', photos: Array.from({ length: 5 }, (_, i) => image({ _key: String(i) })) }),
-  doc('about', 'about', { mission: 'Misión.', vision: 'Visión.', history: [{ period: '2021', title: 'Fundación', description: 'Inicio.' }] }),
+  doc('metrics', 'metrics', { followers: '+1.7K', members: '+40', events: '+25' }),
+  doc('texts', 'texts', { about: { mission: 'Misión propia.', vision: ' ', history: [] }, contact: { github: 'https://github.com/example' } }),
 ];

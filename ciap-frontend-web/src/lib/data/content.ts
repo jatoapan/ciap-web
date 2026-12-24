@@ -1,8 +1,7 @@
+import type { Texts } from '@/config/texts';
 import type {
-  Album,
   BoardPeriod,
   ClubEvent,
-  ClubProfile,
   Member,
   Metric,
   Partner,
@@ -14,7 +13,6 @@ import type {
 /** Contenido que cambia con el tiempo. Lo entregan los datos de ejemplo o Sanity. */
 export interface Content {
   events: ClubEvent[];
-  albums: Album[];
   projects: Project[];
   members: Member[];
   boards: BoardPeriod[];
@@ -22,7 +20,7 @@ export interface Content {
   recruitment: Recruitment;
   metrics: Metric[];
   clubPhotos: Photo[];
-  profile: ClubProfile;
+  texts: Texts;
   /** Fotos de terceros con licencia que pide atribución. */
   creditedPhotos: Photo[];
 }

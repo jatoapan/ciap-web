@@ -1,24 +1,40 @@
-import type { AlbumCategory, AreaSlug, ClubEvent, EventMode, EventType } from '@/types/domain';
+import type { AreaSlug, Audience, EventCategory, ProjectStatus } from '@/types/domain';
+import type { Figure } from './dot-figures';
 
-/** Nombre visible y color de cada tipo de evento. */
-export const eventTypes: Record<EventType, { label: string; area: AreaSlug }> = {
-  taller: { label: 'Taller', area: 'agentes' },
-  charla: { label: 'Charla', area: 'software' },
-  hackathon: { label: 'Hackathon', area: 'ia' },
-  convocatoria: { label: 'Convocatoria', area: 'datos' },
+/** Nombre, color y dibujo de cada categoría de evento. */
+export const eventCategories: Record<EventCategory, { label: string; area: AreaSlug; figure: Figure }> = {
+  taller: { label: 'Taller', area: 'agentes', figure: 'agentes' },
+  curso: { label: 'Curso o bootcamp', area: 'agentes', figure: 'unirme' },
+  charla: { label: 'Charla o panel', area: 'software', figure: 'ponente' },
+  competencia: { label: 'Hackathon o concurso', area: 'ia', figure: 'idea' },
+  jornada: { label: 'Conferencia o jornada', area: 'software', figure: 'eventos' },
+  feria: { label: 'Feria o exposición', area: 'robotica', figure: 'empresa' },
+  visita: { label: 'Visita técnica', area: 'cloud', figure: 'directiva' },
+  presentacion: { label: 'Presentación de proyectos', area: 'ia', figure: 'proyectos' },
+  induccion: { label: 'Inducción', area: 'datos', figure: 'miembros' },
+  reconocimiento: { label: 'Reconocimiento', area: 'robotica', figure: 'mision' },
+  integracion: { label: 'Integración', area: 'datos', figure: 'alianza' },
+  social: { label: 'Labor social', area: 'investigacion', figure: 'alianza' },
+  otra: { label: 'Otra actividad', area: 'investigacion', figure: 'eventos' },
 };
 
-export const eventModes: Record<EventMode, string> = {
-  presencial: 'Presencial',
-  virtual: 'Virtual',
-  hibrido: 'Híbrido',
+/** Solo las categorías que tienen algo que mostrar, en su orden habitual. */
+export const usedCategories = (items: { category: EventCategory }[]) => {
+  const used = new Set(items.map(({ category }) => category));
+  return (Object.keys(eventCategories) as EventCategory[])
+    .filter((value) => used.has(value))
+    .map((value) => ({ value, label: eventCategories[value].label }));
 };
 
-/** Dónde ocurre, según la modalidad. */
-export const eventPlace = ({ mode, place }: ClubEvent) => {
-  if (mode === 'virtual') return 'En línea';
-  const room = place ?? 'Lugar por confirmar';
-  return mode === 'hibrido' ? `${room}, y en línea` : room;
+export const audiences: Record<Audience, string> = {
+  publico: 'Público general',
+  espol: 'Comunidad ESPOL',
+  miembros: 'Miembros del club',
+};
+
+export const projectStatuses: Record<ProjectStatus, string> = {
+  desarrollo: 'En desarrollo',
+  terminado: 'Terminado',
 };
 
 /** Nombre corto de cada área, para filtros y etiquetas con poco sitio. */
@@ -31,20 +47,6 @@ export const areaShort: Record<AreaSlug, string> = {
   robotica: 'Robótica',
   investigacion: 'Investigación',
 };
-
-export const albumCategories: Record<AlbumCategory, string> = {
-  i3awards: 'i3Awards',
-  talleres: 'Talleres',
-  delegaciones: 'Delegaciones',
-  hackathones: 'Hackathones',
-};
-
-/** Opciones para `Filter` a partir de un registro de etiquetas. */
-export const toOptions = <T extends string>(labels: Record<T, string | { label: string }>) =>
-  (Object.entries(labels) as [T, string | { label: string }][]).map(([value, item]) => ({
-    value,
-    label: typeof item === 'string' ? item : item.label,
-  }));
 
 /** Temas en una línea: minúscula tras la coma, salvo en siglas como API. */
 export const topicList = (topics: string[]) =>

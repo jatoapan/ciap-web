@@ -1,18 +1,19 @@
 /** Convierte la respuesta de Sanity en tipos del dominio y completa lo que no se pide en los formularios. */
+import { mergeTexts, type TextOverrides } from '../../../config/texts';
 import type {
-  Album,
-  AlbumCategory,
   AreaSlug,
+  Audience,
   BoardPeriod,
   ClubEvent,
-  EventMode,
-  EventType,
+  EventCategory,
   Member,
   Partner,
   Photo,
   Project,
+  ProjectStatus,
 } from '@/types/domain';
 import { createImageUrlBuilder, type SanityImageCrop, type SanityImageHotspot } from '@sanity/image-url';
+import { clubPhotosOf } from '../albums';
 import type { Content } from '../content';
 
 type Maybe<T> = T | null;
@@ -25,9 +26,12 @@ interface RawPhoto {
 }
 
 interface RawPerson {
-  name: string;
+  firstNames: string;
+  lastNames: string;
+  faculty: string;
   career: string;
-  group: 'activo' | 'graduado' | 'docente';
+  otherCareer: Maybe<string>;
+  role: 'activo' | 'graduado' | 'docente';
   linkedin: Maybe<string>;
   github: Maybe<string>;
   photo: Maybe<{ url: Maybe<string>; crop: Maybe<SanityImageCrop>; hotspot: Maybe<SanityImageHotspot> }>;
@@ -35,37 +39,36 @@ interface RawPerson {
 
 export interface RawContent {
   events: {
-    _id: string;
     title: string;
-    type: EventType;
-    mode: EventMode;
+    category: EventCategory;
+    audience: Audience;
     startsAt: string;
     endsAt: string;
-    place: Maybe<string>;
+    place: string;
     summary: string;
     registrationUrl: Maybe<string>;
     image: Maybe<RawPhoto>;
+    photos: Maybe<RawPhoto[]>;
   }[];
-  albums: { title: string; category: AlbumCategory; year: number; event: Maybe<string>; photos: Maybe<RawPhoto[]> }[];
   projects: {
     title: string;
-    area: AreaSlug;
+    areas: AreaSlug[];
+    status: ProjectStatus;
+    date: string;
     summary: string;
-    problem: string;
-    solution: string[];
-    authors: string[];
-    alsoIn: Maybe<AreaSlug[]>;
-    technologies: Maybe<string[]>;
+    about: string;
+    team: string[];
+    technologies: string[];
+    images: Maybe<RawPhoto[]>;
     repoUrl: Maybe<string>;
     demoUrl: Maybe<string>;
-    image: Maybe<RawPhoto>;
   }[];
   people: RawPerson[];
   boards: { period: string; members: { role: string; person: Maybe<RawPerson> }[] }[];
-  partners: { name: string; logo: Maybe<RawPhoto> }[];
+  partners: { name: string; href: Maybe<string>; logo: Maybe<RawPhoto> }[];
   recruitment: Maybe<{ period: string; opensAt: string; closesAt: string; formUrl: Maybe<string> }>;
-  home: Maybe<{ followers: string; people: string; activities: string; photos: Maybe<RawPhoto[]> }>;
-  about: Maybe<{ mission: string; vision: string; history: { period: string; title: string; description: string }[] }>;
+  metrics: Maybe<{ followers: string; members: string; events: string }>;
+  texts: Maybe<TextOverrides>;
 }
 
 const MAX_WIDTH = 2000;
@@ -83,11 +86,14 @@ function toPhoto(raw: Maybe<RawPhoto>, fallbackAlt: string, format: 'jpg' | 'png
   };
 }
 
-const toPhotos = (raw: Maybe<RawPhoto[]>, title: string) =>
-  (raw ?? []).flatMap((item, index) => toPhoto(item, `${title}, foto ${index + 1}`) ?? []);
+const toPhotos = (raw: Maybe<RawPhoto[]>, title: string, noun = 'foto') =>
+  (raw ?? []).flatMap((item, index) => toPhoto(item, `${title}, ${noun} ${index + 1}`) ?? []);
+
+const fullName = ({ firstNames, lastNames }: RawPerson) => `${firstNames.trim()} ${lastNames.trim()}`;
 
 /** Retrato cuadrado que respeta el recorte elegido en Sanity. */
-function toPortrait({ name, photo }: RawPerson): Photo | undefined {
+function toPortrait(person: RawPerson): Photo | undefined {
+  const { photo } = person;
   if (!photo?.url) return undefined;
   const [, projectId = '', dataset = ''] = /\/images\/([^/]+)\/([^/]+)\//.exec(photo.url) ?? [];
   const src = createImageUrlBuilder({ projectId, dataset })
@@ -100,14 +106,15 @@ function toPortrait({ name, photo }: RawPerson): Photo | undefined {
     .fit('crop')
     .format('jpg')
     .url();
-  return { src, width: PORTRAIT, height: PORTRAIT, alt: `Foto de ${name}` };
+  return { src, width: PORTRAIT, height: PORTRAIT, alt: `Foto de ${fullName(person)}` };
 }
 
 const toProfile = (person: RawPerson) => {
   const photo = toPortrait(person);
   return {
-    name: person.name,
-    career: person.career,
+    name: fullName(person),
+    career: person.career === 'otra' ? (person.otherCareer ?? '') : person.career,
+    faculty: person.faculty,
     ...(photo && { photo }),
     ...(person.linkedin && { linkedin: person.linkedin }),
     ...(person.github && { github: person.github }),
@@ -137,53 +144,40 @@ export function uniqueSlugs(titles: string[], reserved: string[] = []): string[]
   });
 }
 
-function adaptEvents(raw: RawContent, albumOf: Map<string, string>): ClubEvent[] {
+function adaptEvents(raw: RawContent): ClubEvent[] {
   // `/eventos/pasados` ya es una página del sitio.
   const slugs = uniqueSlugs(raw.events.map(({ title }) => title), ['pasados']);
-  return raw.events.map(({ _id, title, type, mode, startsAt, endsAt, place, summary, registrationUrl, image }, index) => {
-    const photo = toPhoto(image, `Imagen del evento «${title}»`);
-    const album = albumOf.get(_id);
+  return raw.events.map(({ image, photos, registrationUrl, ...event }, index) => {
+    const main = toPhoto(image, `Imagen del evento «${event.title}»`);
     return {
+      ...event,
       slug: slugs[index] as string,
-      title,
-      type,
-      mode,
-      startsAt,
-      endsAt,
-      summary,
-      ...(mode !== 'virtual' && place && { place }),
-      ...(photo && { image: photo }),
-      ...(album && { album }),
+      photos: toPhotos(photos, event.title),
+      ...(main && { image: main }),
       ...(registrationUrl && { registrationUrl }),
     };
   });
 }
 
-/** Los más recientes primero; los tres primeros salen en la portada. */
+/** Los más recientes primero, según su fecha. */
 function adaptProjects(raw: RawContent): Project[] {
   const slugs = uniqueSlugs(raw.projects.map(({ title }) => title));
   return raw.projects
-    .map(({ title, area, summary, problem, solution, authors, alsoIn, technologies, repoUrl, demoUrl, image }, index) => {
-      const photo = toPhoto(image, `Imagen del proyecto «${title}»`);
-      if (!photo) throw new Error(`El proyecto «${title}» no tiene imagen en Sanity.`);
-      const [second, third] = (alsoIn ?? []).filter((other) => other !== area);
+    .map(({ areas, about, date, images, repoUrl, demoUrl, ...project }, index) => {
+      const [area, second, third] = areas as [AreaSlug, AreaSlug?, AreaSlug?];
       return {
+        ...project,
         slug: slugs[index] as string,
-        title,
         area,
-        summary,
-        problem,
-        solution,
-        authors,
-        technologies: technologies ?? [],
-        image: photo,
-        featured: index >= raw.projects.length - 3,
+        date: date.slice(0, 7),
+        about: about.split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean),
+        images: toPhotos(images, project.title, 'imagen'),
         ...(second && { alsoIn: third ? ([second, third] as [AreaSlug, AreaSlug]) : ([second] as [AreaSlug]) }),
         ...(repoUrl && { repoUrl }),
         ...(demoUrl && { demoUrl }),
       };
     })
-    .reverse();
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 const adaptBoards = (raw: RawContent): BoardPeriod[] =>
@@ -195,36 +189,30 @@ const adaptBoards = (raw: RawContent): BoardPeriod[] =>
     .sort((a, b) => b.period.localeCompare(a.period));
 
 const adaptMembers = (raw: RawContent): Member[] =>
-  raw.people
-    .filter(({ group }) => group !== 'docente')
-    .map((person) => ({ ...toProfile(person), graduated: person.group === 'graduado' }));
+  // GROQ deja las tildes al final: «Álvarez» iría después de «Zambrano».
+  [...raw.people]
+    .sort((a, b) => `${a.lastNames} ${a.firstNames}`.localeCompare(`${b.lastNames} ${b.firstNames}`, 'es'))
+    .filter(({ role }) => role !== 'docente')
+    .map((person) => ({ ...toProfile(person), graduated: person.role === 'graduado' }));
 
 export function adaptContent(raw: RawContent): Content {
-  const { recruitment, home, about } = raw;
-  if (!recruitment || !home || !about) {
-    const missing = Object.entries({ Convocatoria: recruitment, Portada: home, Nosotros: about })
+  const { recruitment, metrics } = raw;
+  if (!recruitment || !metrics) {
+    const missing = Object.entries({ Convocatoria: recruitment, 'El club en cifras': metrics })
       .filter(([, value]) => !value)
       .map(([name]) => `«${name}»`);
-    throw new Error(`Falta publicar en Sanity: ${missing.join(', ')}.`);
+    throw new Error(`Falta publicar en Sanity: ${missing.join(' y ')}.`);
   }
 
-  const albumSlugs = uniqueSlugs(raw.albums.map(({ title }) => title));
-  const albumOf = new Map<string, string>();
-  const albums: Album[] = raw.albums.map(({ title, category, year, event, photos }, index) => {
-    const slug = albumSlugs[index] as string;
-    if (event && !albumOf.has(event)) albumOf.set(event, slug);
-    return { slug, title, category, year, photos: toPhotos(photos, title) };
-  });
-
+  const events = adaptEvents(raw);
   return {
-    events: adaptEvents(raw, albumOf),
-    albums: albums.filter(({ photos }) => photos.length > 0).sort((a, b) => b.year - a.year),
+    events,
     projects: adaptProjects(raw),
     members: adaptMembers(raw),
     boards: adaptBoards(raw),
-    partners: raw.partners.map(({ name, logo }): Partner => {
+    partners: raw.partners.map(({ name, href, logo }): Partner => {
       const photo = toPhoto(logo, name, 'png');
-      return { name, ...(photo && { logo: photo }) };
+      return { name, ...(photo && { logo: photo }), ...(href && { href }) };
     }),
     recruitment: {
       period: recruitment.period,
@@ -233,12 +221,12 @@ export function adaptContent(raw: RawContent): Content {
       ...(recruitment.formUrl && { formUrl: recruitment.formUrl }),
     },
     metrics: [
-      { value: home.followers, label: 'Seguidores en Instagram' },
-      { value: home.people, label: 'Miembros y graduados' },
-      { value: home.activities, label: 'Talleres y proyectos' },
+      { value: metrics.followers, label: 'Seguidores en Instagram' },
+      { value: metrics.members, label: 'Miembros y graduados' },
+      { value: metrics.events, label: 'Eventos realizados' },
     ],
-    clubPhotos: toPhotos(home.photos, 'Vida en el club'),
-    profile: about,
+    clubPhotos: clubPhotosOf(events),
+    texts: mergeTexts(raw.texts),
     // Las fotos del CMS son del club: no hay terceros a quienes dar crédito.
     creditedPhotos: [],
   };
