@@ -1,0 +1,113 @@
+---
+/** Las áreas en piezas de distinto tamaño, cada una con su dibujo. */
+import Section from '@/components/ui/Section.astro';
+import { getAreas } from '@/lib/data';
+import { topicList } from '@/lib/labels';
+import AreaArt from './AreaArt.astro';
+
+const areas = await getAreas();
+---
+
+<Section id="areas" title="En qué trabajamos" description="Somos un club de tecnología. La inteligencia artificial es el punto de partida; las demás áreas la convierten en algo que funciona.">
+  <ul data-reveal-items="rise" class="bento grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      areas.map(({ slug, title, description, topics }) => (
+        <li data-area={slug} class={`tile ${slug} relative overflow-hidden rounded-lg`}>
+          <div class="drawing" aria-hidden="true"><AreaArt area={slug} /></div>
+          <div class="copy">
+            <h3 class:list={[slug === 'ia' ? 'type-h2' : 'type-h3']}>
+              <a href={`/proyectos?area=${slug}`} class="link">{title}</a>
+            </h3>
+            <p class:list={['mt-2', slug === 'ia' && 'text-lead']}>{description}</p>
+            <p class:list={['mt-3 text-sm', slug !== 'ia' && 'text-text-muted']}>{topicList(topics)}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .tile {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .drawing {
+    height: 12rem;
+    padding: 1.5rem 1.5rem 0;
+  }
+  .copy {
+    margin-top: auto;
+    padding: 1.5rem;
+  }
+  /* La primera lleva el color entero; las demás, solo en el dibujo. */
+  .ia {
+    border-color: transparent;
+    background: var(--area);
+    color: #fff;
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .link:focus-visible {
+    outline: none;
+  }
+  .tile:has(.link:focus-visible) {
+    outline: var(--focus-width) solid var(--color-link);
+    outline-offset: var(--focus-offset);
+  }
+  @media (hover: hover) {
+    .tile:hover {
+      border-color: var(--area-ink);
+    }
+  }
+  @media (min-width: 40rem) {
+    .ia,
+    .datos,
+    .cloud {
+      grid-column: span 2;
+    }
+    .ia .drawing {
+      height: 20rem;
+    }
+    /* Las piezas anchas ponen el texto junto al dibujo. */
+    .datos,
+    .cloud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+    .datos .copy,
+    .cloud .copy {
+      order: -1;
+      margin: 0;
+      padding-right: 0;
+    }
+    .datos .drawing,
+    .cloud .drawing {
+      height: 15rem;
+      padding: 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .ia {
+      grid-row: span 2;
+    }
+    .ia .drawing {
+      flex: 1;
+      height: auto;
+      min-height: 20rem;
+    }
+    .agentes .drawing,
+    .software .drawing,
+    .robotica .drawing,
+    .investigacion .drawing {
+      height: 11rem;
+    }
+  }
+</style>

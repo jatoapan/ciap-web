@@ -1,0 +1,44 @@
+---
+/** Cifras del club en una fila: portada, Nosotros y Contacto. */
+import { getAchievements, getMetrics } from '@/lib/data';
+
+const [achievements, metrics] = await Promise.all([getAchievements(), getMetrics()]);
+---
+
+<section aria-labelledby="cifras">
+  <h2 id="cifras" class="sr-only">El club en cifras</h2>
+  <dl class="metrics grid grid-cols-2 lg:grid-cols-4">
+    <div class="metric">
+      <dt>Mejor Club ESPOL<span class="block text-sm text-text-muted">{achievements.map(({ period }, index) => <>{index > 0 && ' y '}<span class="whitespace-nowrap">{period}</span></>)}</span></dt>
+      <dd class="type-display">3.º</dd>
+    </div>
+    {
+      metrics.map(({ label, value }) => (
+        <div class="metric">
+          <dt>{label}</dt>
+          <dd class="type-display">
+            <span class="sr-only">{value}</span>
+            <span class="tabular-nums" data-count aria-hidden="true">{value}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .metric {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--color-border-control);
+  }
+  .metric dt {
+    font-weight: 600;
+  }
+  .metric dd {
+    color: var(--color-text-strong);
+  }
+</style>

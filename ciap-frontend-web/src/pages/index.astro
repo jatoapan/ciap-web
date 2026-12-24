@@ -1,0 +1,24 @@
+---
+import AreaGrid from '@/components/home/AreaGrid.astro';
+import ClubLife from '@/components/home/ClubLife.astro';
+import EventsPreview from '@/components/home/EventsPreview.astro';
+import FeaturedProjects from '@/components/home/FeaturedProjects.astro';
+import Hero from '@/components/home/Hero.astro';
+import MetricStrip from '@/components/home/MetricStrip.astro';
+import Partners from '@/components/home/Partners.astro';
+import Container from '@/components/ui/Container.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSiteSettings } from '@/lib/data';
+
+const site = await getSiteSettings();
+---
+
+<BaseLayout title={site.name} description={site.description}>
+  <Hero />
+  <EventsPreview />
+  <AreaGrid />
+  <FeaturedProjects />
+  <ClubLife />
+  <Container class="pb-section"><MetricStrip /></Container>
+  <Partners />
+</BaseLayout>

@@ -1,0 +1,101 @@
+---
+/**
+ * Próximos tres eventos o, si no hay, los tres últimos pasados.
+ * El sitio es estático: el script oculta los eventos que terminaron después de
+ * compilar y cambia al bloque de pasados si ya no queda ninguno.
+ */
+import EventPoster from '@/components/sections/EventPoster.astro';
+import EventRow from '@/components/sections/EventRow.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { getEvents } from '@/lib/data';
+import { pastEvents, upcomingEvents } from '@/lib/data/schedule';
+import type { ClubEvent } from '@/types/domain';
+
+interface Props {
+  /** Solo para pruebas y la muestra interna. */
+  events?: ClubEvent[];
+  now?: Date;
+}
+
+const { events = await getEvents(), now = new Date() } = Astro.props;
+const VISIBLE = 3;
+// Se incluyen algunos más para completar los tres si alguno vence.
+const upcoming = upcomingEvents(events, now).slice(0, VISIBLE * 2);
+const past = pastEvents(events, now).slice(0, VISIBLE);
+const hasUpcoming = upcoming.length > 0;
+---
+
+<ciap-events class="block overflow-x-clip border-y border-border bg-surface-1" data-visible={VISIBLE}>
+  <Container class="py-section">
+    <section
+      data-upcoming
+      hidden={!hasUpcoming}
+      aria-labelledby="proximos-eventos"
+      class="[&[hidden]]:hidden"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h2 id="proximos-eventos" class="type-h2">Próximos eventos</h2>
+        <Button href="/eventos" variant="secondary">Ver la agenda</Button>
+      </div>
+      {/* Cada evento va como cartel y como fila; se ve el cartel del más cercano y las filas del resto. */}
+      <ul data-reveal-items="side" class="agenda mt-8 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        {
+          upcoming.map((event, index) => (
+            <>
+              <EventPoster event={event} hidden={index > 0} />
+              <EventRow event={event} compact hidden={index === 0 || index >= VISIBLE} />
+            </>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section
+      data-past
+      hidden={hasUpcoming}
+      aria-labelledby="ultimos-eventos"
+      class="grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_2.2fr] [&[hidden]]:hidden"
+    >
+      <div>
+        <h2 id="ultimos-eventos" class="type-h2">Últimos eventos</h2>
+        <p class="mt-3 max-w-[34ch] text-lead">
+          Ahora no hay eventos programados. Esto es lo más reciente que hicimos.
+        </p>
+        <Button href="/eventos/pasados" variant="secondary" class="mt-6">Ver eventos pasados</Button>
+      </div>
+      {
+        past.length > 0 ? (
+          <ul data-reveal-items="side" class="grid content-start gap-3">
+            {past.map((event) => <EventRow event={event} past />)}
+          </ul>
+        ) : (
+          <EmptyState title="Aún no hay eventos publicados" />
+        )
+      }
+    </section>
+  </Container>
+</ciap-events>
+
+<script>
+  class CiapEvents extends HTMLElement {
+    connectedCallback() {
+      const upcoming = this.querySelector<HTMLElement>('[data-upcoming]');
+      const past = this.querySelector<HTMLElement>('[data-past]');
+      if (!upcoming || !past || upcoming.hidden) return;
+      const limit = Number(this.dataset['visible']);
+      let shown = 0;
+      for (const poster of upcoming.querySelectorAll<HTMLElement>('[data-poster]')) {
+        const row = poster.nextElementSibling as HTMLElement;
+        const active = Date.parse(row.dataset['ends'] ?? '') > Date.now();
+        poster.hidden = !active || shown > 0;
+        row.hidden = !active || shown === 0 || shown >= limit;
+        if (active) shown += 1;
+      }
+      upcoming.hidden = shown === 0;
+      past.hidden = shown > 0;
+    }
+  }
+  customElements.define('ciap-events', CiapEvents);
+</script>
