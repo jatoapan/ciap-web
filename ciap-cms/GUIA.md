@@ -27,6 +27,7 @@ Lo que dice «(opcional)» se puede dejar vacío. Si falta algo obligatorio, el 
 
 ## Lo que la web hace sola
 
+- Mientras se carga el contenido, muestra ejemplos en las secciones vacías. Al publicar el primer proyecto, desaparecen todos los proyectos de ejemplo; lo mismo pasa en cada sección. Conviene tener varios listos antes de publicar el primero.
 - Pasa un evento a «Eventos pasados» cuando termina. No lo borres.
 - Muestra u oculta «Unirme al club» según las fechas de la convocatoria.
 - Arma la galería y «Vida en el club» con las fotos de los eventos.
