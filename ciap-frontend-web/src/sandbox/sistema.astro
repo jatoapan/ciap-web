@@ -1,0 +1,160 @@
+---
+/** Muestra interna de componentes. No forma parte del sitio publicado. */
+import tortuga from '@/assets/brand/tortuga.png';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Card from '@/components/ui/Card.astro';
+import Container from '@/components/ui/Container.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Filter from '@/components/ui/Filter.astro';
+import Image from '@/components/ui/Image.astro';
+import Section from '@/components/ui/Section.astro';
+import SocialIcon from '@/components/ui/SocialIcon.astro';
+import Tabs from '@/components/ui/Tabs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ArrowRight, ExternalLink } from 'lucide-react';
+
+const surfaces = [
+  ['Fondo', 'bg-bg'],
+  ['Superficie 1', 'bg-surface-1'],
+  ['Superficie 2', 'bg-surface-2'],
+  ['Acción', 'bg-action'],
+];
+
+const items = [
+  { title: 'Proyecto de ejemplo A', area: 'ia', career: 'computacion', label: 'IA' },
+  { title: 'Proyecto de ejemplo B', area: 'datos', career: 'datos', label: 'Datos' },
+  { title: 'Proyecto de ejemplo C', area: 'ia datos', career: 'computacion', label: 'IA y datos' },
+];
+---
+
+<BaseLayout title="Sistema de diseño (interno)" description="Muestra interna." noindex>
+    <Container class="py-section">
+      <h1 class="type-display max-w-[14ch]">Automatización e investigación aplicada</h1>
+      <p class="mt-6 max-w-[52ch] text-lead">
+        Página interna con los componentes base. Todo el contenido es de ejemplo.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Button href="#tarjetas">
+          Ver tarjetas <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
+        </Button>
+        <Button variant="secondary">Acción secundaria</Button>
+        <Button variant="quiet" href="#filtros">Enlace discreto</Button>
+        <Button disabled>No disponible</Button>
+      </div>
+    </Container>
+
+    <Section id="tipografia" title="Tipografía y color" tone="raised">
+      <div class="grid gap-10 lg:grid-cols-2">
+        <div class="space-y-4">
+          <p class="type-h1 text-text-strong">Título de página</p>
+          <p class="type-h2 text-text-strong">Título de sección</p>
+          <p class="type-h3 text-text-strong">Título de elemento</p>
+          <p class="max-w-[65ch]">
+            Texto de cuerpo. ¿Cómo ingresar? Año 2026, 3.º lugar, inducción y programación.
+          </p>
+          <p class="text-sm text-text-muted">Texto secundario para fechas y lugares.</p>
+          <p class="font-mono text-mono">python · 16:00 · +1.7K</p>
+        </div>
+        <ul class="grid grid-cols-2 content-start gap-3">
+          {
+            surfaces.map(([label, color]) => (
+              <li class:list={['rounded-md border border-border p-4 pt-14 text-text-strong', color]}>
+                {label}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <Badge>Taller</Badge>
+        <Badge tone="success">Convocatoria abierta</Badge>
+        <Badge tone="warning">Dato de ejemplo</Badge>
+        <a href="https://github.com" aria-label="GitHub" class="grid size-target place-items-center text-text-muted hover:text-text-strong"><SocialIcon name="github" /></a>
+        <a href="https://linkedin.com" aria-label="LinkedIn" class="grid size-target place-items-center text-text-muted hover:text-text-strong"><SocialIcon name="linkedin" /></a>
+      </div>
+    </Section>
+
+    <Section
+      id="tarjetas"
+      title="Tarjetas e imágenes"
+      description="El enlace del título activa toda la tarjeta."
+    >
+      <Button slot="action" variant="secondary" href="#filtros">Ver filtros</Button>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card title="Tarjeta con imagen" href="#tarjetas">
+          <Image slot="media" flush src={tortuga} alt="Tortuga de CIAP" sizes="(min-width: 1024px) 400px, 100vw" />
+          <p>Resumen breve del contenido.</p>
+        </Card>
+        <Card title="Tarjeta sin imagen todavía" href="#tarjetas">
+          <Image slot="media" flush alt="" />
+          <p>Conserva la proporción final.</p>
+        </Card>
+        <Image
+          alt=""
+          ratio="3/2"
+          caption="Imagen ilustrativa. "
+          credit={{ text: 'Autoría y licencia', href: '#tarjetas' }}
+        />
+      </div>
+    </Section>
+
+    <Section id="filtros" title="Filtros" tone="raised">
+      <div class="mb-8 flex flex-wrap gap-x-10 gap-y-5">
+        <Filter
+          name="area"
+          legend="Área"
+          target="lista"
+          allLabel="Todas"
+          options={[
+            { value: 'ia', label: 'IA y machine learning' },
+            { value: 'datos', label: 'Ciencia de datos' },
+          ]}
+        />
+        <Filter
+          name="career"
+          legend="Carrera"
+          target="lista"
+          allLabel="Todas"
+          options={[
+            { value: 'computacion', label: 'Computación' },
+            { value: 'datos', label: 'Ciencia de datos' },
+          ]}
+        />
+      </div>
+      <div id="lista">
+        <ul class="divide-y divide-border border-y border-border">
+          {
+            items.map((item) => (
+              <li data-area={item.area} data-career={item.career} class="flex justify-between gap-4 py-4">
+                <span class="font-semibold text-text-strong">{item.title}</span>
+                <span class="text-text-muted">{item.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div data-filter-empty hidden class="mt-6">
+          <EmptyState title="Sin resultados" description="Prueba con otra área o carrera." />
+        </div>
+      </div>
+    </Section>
+
+    <Section id="pestanas" title="Pestañas">
+      <Tabs
+        label="Miembros"
+        tabs={[
+          { id: 'activos', label: 'Miembros activos' },
+          { id: 'alumni', label: 'Graduados y alumni' },
+        ]}
+      >
+        <div slot="activos"><p>Contenido de miembros activos.</p></div>
+        <div slot="alumni">
+          <EmptyState title="Aún no hay perfiles" description="Se mostrarán cuando estén confirmados.">
+            <Button variant="secondary" href="#pestanas">
+              Contactar <ExternalLink size={20} strokeWidth={1.5} aria-hidden="true" />
+            </Button>
+          </EmptyState>
+        </div>
+      </Tabs>
+    </Section>
+</BaseLayout>
