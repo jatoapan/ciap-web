@@ -1,16 +1,16 @@
 ---
 /** Cifras del club en una fila: portada, Nosotros y Contacto. */
-import { getAchievements, getMetrics } from '@/lib/data';
+import { getMetrics, getTexts } from '@/lib/data';
 
-const [achievements, metrics] = await Promise.all([getAchievements(), getMetrics()]);
+const [metrics, { home }] = await Promise.all([getMetrics(), getTexts()]);
 ---
 
 <section aria-labelledby="cifras">
   <h2 id="cifras" class="sr-only">El club en cifras</h2>
   <dl class="metrics grid grid-cols-2 lg:grid-cols-4">
     <div class="metric">
-      <dt>Mejor Club ESPOL<span class="block text-sm text-text-muted">{achievements.map(({ period }, index) => <>{index > 0 && ' y '}<span class="whitespace-nowrap">{period}</span></>)}</span></dt>
-      <dd class="type-display">3.º</dd>
+      <dt>Lugar entre los clubes de ESPOL<span class="block text-sm font-normal text-text-muted">{home.rankPeriods}</span></dt>
+      <dd class="type-display">{home.rank}</dd>
     </div>
     {
       metrics.map(({ label, value }) => (

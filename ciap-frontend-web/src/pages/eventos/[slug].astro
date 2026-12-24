@@ -9,31 +9,28 @@ import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import Section from '@/components/ui/Section.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import DotArt from '@/components/ui/DotArt.astro';
 import PhotoImage from '@/components/ui/PhotoImage.astro';
-import { getAlbums, getEvents, getSiteSettings } from '@/lib/data';
-import { formatEventDate, isUpcoming, pastEvents, upcomingEvents } from '@/lib/data/schedule';
-import { eventModes, eventPlace, eventTypes } from '@/lib/labels';
+import { getEvents } from '@/lib/data';
+import { formatEventSpan, isUpcoming, pastEvents, upcomingEvents } from '@/lib/data/schedule';
+import { audiences, eventCategories } from '@/lib/labels';
 import { eventPhotos, toViewer } from '@/lib/viewer';
-import { CalendarDays, Camera, Clock, MapPin, MonitorPlay } from 'lucide-react';
+import { CalendarDays, Camera, Clock, MapPin, Users } from 'lucide-react';
 
 export async function getStaticPaths() {
   return (await getEvents()).map((event) => ({ params: { slug: event.slug }, props: { event } }));
 }
 
 const { event } = Astro.props;
-const [albums, site] = await Promise.all([getAlbums(), getSiteSettings()]);
-const album = albums.find((item) => item.slug === event.album);
-const photos = eventPhotos(event, album);
-const start = formatEventDate(event.startsAt);
-const end = formatEventDate(event.endsAt);
-const type = eventTypes[event.type];
+const photos = eventPhotos(event);
+const [cover] = photos;
+const hasAlbum = event.photos.length > 0;
+const span = formatEventSpan(event);
+const category = eventCategories[event.category];
 const upcoming = isUpcoming(event, new Date());
 const all = await getEvents();
 const now = new Date();
 const others = (upcoming ? upcomingEvents(all, now) : pastEvents(all, now)).filter((item) => item.slug !== event.slug).slice(0, 3);
-const register =
-  event.registrationUrl ??
-  `mailto:${site.email}?subject=${encodeURIComponent(`Registro: ${event.title}`)}`;
 ---
 
 <BaseLayout title={event.title} description={event.summary}>
@@ -42,18 +39,19 @@ const register =
     <div class="mt-6 grid items-center gap-x-12 gap-y-9 lg:grid-cols-[1fr_1.15fr]" data-event-ends={event.endsAt}>
       <div>
         <p class="flex flex-wrap gap-2">
-          <Badge area={type.area}>{type.label}</Badge>
-          <Badge>{eventModes[event.mode]}</Badge>
+          <Badge area={category.area}>{category.label}</Badge>
           <span data-when="past" hidden={upcoming}><Badge>Finalizado</Badge></span>
         </p>
         <h1 class="type-h1 mt-4">{event.title}</h1>
         <p class="mt-5 max-w-[58ch] text-lead">{event.summary}</p>
-        <div class="mt-7 flex flex-wrap gap-3">
-          <div data-when="upcoming" hidden={!upcoming}>
-            <Button href={register}>{event.registrationUrl ? 'Registrarme' : 'Registrarme por correo'}</Button>
-          </div>
+        <div class="mt-7 flex flex-wrap gap-3 empty:hidden">
+          {event.registrationUrl && (
+            <div data-when="upcoming" hidden={!upcoming}>
+              <Button href={event.registrationUrl}>Registrarme</Button>
+            </div>
+          )}
           {
-            album && (
+            hasAlbum && (
               <Button href="#fotos" variant="secondary">
                 <Camera size={20} strokeWidth={1.5} aria-hidden="true" /> Ver fotos ({photos.length})
               </Button>
@@ -62,37 +60,43 @@ const register =
         </div>
       </div>
       {
-        event.image && (
+        cover ? (
           <figure>
             <div class="brand-frame lit overflow-hidden">
-              <PhotoLink photo={event.image} album={event.slug} class="relative">
-              <PhotoImage photo={event.image} alt={event.image.alt} width={1200} height={750} fit="cover" layout="constrained" sizes="(min-width: 1024px) 640px, 100vw" format="webp" loading="eager" fetchpriority="high" class="aspect-[16/10] w-full object-cover" />
+              <PhotoLink photo={cover} album={event.slug} class="relative">
+              <PhotoImage photo={cover} alt={cover.alt} width={1200} height={750} fit="cover" layout="constrained" sizes="(min-width: 1024px) 640px, 100vw" format="webp" loading="eager" fetchpriority="high" class="aspect-[16/10] w-full object-cover" />
               </PhotoLink>
             </div>
-            {event.isMock && <figcaption class="mt-2 text-sm text-text-muted">{event.image.generated ? 'Escena ilustrativa, generada con IA.' : 'Foto ilustrativa.'}</figcaption>}
+            {event.isMock && <figcaption class="mt-2 text-sm text-text-muted">{cover.generated ? 'Escena ilustrativa, generada con IA.' : 'Foto ilustrativa.'}</figcaption>}
           </figure>
+        ) : (
+          <DotArt id={event.slug} figure={category.figure} area={category.area} class="aspect-[16/10] w-full rounded-lg" />
         )
       }
     </div>
-    <dl aria-label="Datos del evento" class="facts surface-panel mt-10 grid sm:grid-cols-3">
+    <dl aria-label="Datos del evento" class="facts surface-panel mt-10 grid sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <dt><CalendarDays size={24} strokeWidth={1.5} aria-hidden="true" />Fecha</dt>
-        <dd class="first-letter:uppercase">{start.full}</dd>
+        <dd class="first-letter:uppercase">{span.date}</dd>
       </div>
       <div>
         <dt><Clock size={24} strokeWidth={1.5} aria-hidden="true" />Hora</dt>
-        <dd>{start.time} a {end.time}</dd>
+        <dd>{span.time}</dd>
       </div>
       <div>
-        <dt>{event.mode === 'virtual' ? <MonitorPlay size={24} strokeWidth={1.5} aria-hidden="true" /> : <MapPin size={24} strokeWidth={1.5} aria-hidden="true" />}Lugar</dt>
-        <dd>{eventPlace(event)}</dd>
+        <dt><MapPin size={24} strokeWidth={1.5} aria-hidden="true" />Lugar</dt>
+        <dd>{event.place}</dd>
+      </div>
+      <div>
+        <dt><Users size={24} strokeWidth={1.5} aria-hidden="true" />Dirigido a</dt>
+        <dd>{audiences[event.audience]}</dd>
       </div>
     </dl>
     {photos.length > 0 && <Lightbox client:load albums={[await toViewer(event.slug, event.title, photos)]} />}
   </Container>
 
   {
-    album && (
+    hasAlbum && (
       <Section id="fotos" title="Fotos del evento" class="pt-0">
         <ul data-reveal-items="open" class="album grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {photos.map((photo, index) => (
@@ -121,7 +125,7 @@ const register =
   <script is:inline>
     for (const root of document.querySelectorAll('[data-event-ends]')) {
       const upcoming = Date.parse(root.dataset.eventEnds) > Date.now();
-      root.querySelector('[data-when="upcoming"]').hidden = !upcoming;
+      for (const item of root.querySelectorAll('[data-when="upcoming"]')) item.hidden = !upcoming;
       root.querySelector('[data-when="past"]').hidden = upcoming;
     }
     const agenda = document.querySelector('[data-agenda]');
@@ -138,8 +142,14 @@ const register =
   .facts > div {
     padding: 1.25rem 1.5rem;
   }
-  .facts > div + div {
+  /* Cada celda dibuja su línea superior e izquierda; las del borde quedan recortadas. */
+  .facts {
+    overflow: hidden;
+  }
+  .facts > div {
+    margin: -1px 0 0 -1px;
     border-top: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border);
   }
   .facts dt {
     display: flex;
@@ -153,11 +163,5 @@ const register =
     color: var(--color-text-strong);
     font-size: var(--text-lead);
     font-weight: 600;
-  }
-  @media (min-width: 40rem) {
-    .facts > div + div {
-      border-top: 0;
-      border-left: 1px solid var(--color-border);
-    }
   }
 </style>

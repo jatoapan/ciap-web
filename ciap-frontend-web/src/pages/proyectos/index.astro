@@ -7,15 +7,15 @@ import Container from '@/components/ui/Container.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Filter from '@/components/ui/Filter.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAreas, getProjects } from '@/lib/data';
+import { getAreas, getProjects, getTexts } from '@/lib/data';
 import { areaShort } from '@/lib/labels';
 
-const [projects, areas] = await Promise.all([getProjects(), getAreas()]);
+const [projects, areas, { projects: texts }] = await Promise.all([getProjects(), getAreas(), getTexts()]);
 const titles = new Map(areas.map((area) => [area.slug, area.title]));
 ---
 
 <BaseLayout title="Proyectos" description="Proyectos de tecnología e inteligencia artificial desarrollados por miembros de CIAP.">
-  <PageHeader figure="proyectos" title="Proyectos del club" description="Cada uno parte de un problema concreto. Aquí ves cómo se resolvió y quiénes lo hicieron." />
+  <PageHeader figure="proyectos" title={texts.title} description={texts.intro} />
   <Container class="pb-section">
     <Filter name="area" legend="Área" hideLegend target="catalogo" options={areas.map(({ slug }) => ({ value: slug, label: areaShort[slug] }))} />
     <h2 class="sr-only">Catálogo</h2>
@@ -32,7 +32,7 @@ const titles = new Map(areas.map((area) => [area.slug, area.title]));
       </li>
     </ul>
     <div class="mt-10">
-      <CallToAction figure="idea" title="¿Tienes una idea para un proyecto?" text="Cuéntanos qué quieres construir y vemos juntos por dónde empezar." href="/contacto" action="Escribir al club" />
+      <CallToAction figure="idea" title={texts.closingTitle} text={texts.closingText} href="/contacto" action="Escribir al club" />
     </div>
   </Container>
 </BaseLayout>

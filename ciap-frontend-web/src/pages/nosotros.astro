@@ -9,20 +9,20 @@ import Container from '@/components/ui/Container.astro';
 import DotBoard from '@/components/ui/DotBoard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PhotoImage from '@/components/ui/PhotoImage.astro';
-import { getClubPhotos, getClubProfile } from '@/lib/data';
+import { getClubPhotos, getTexts } from '@/lib/data';
 import { toViewer } from '@/lib/viewer';
 import { ArrowRight } from 'lucide-react';
 
-const [profile, [photo]] = await Promise.all([getClubProfile(), getClubPhotos()]);
+const [{ about }, [photo]] = await Promise.all([getTexts(), getClubPhotos()]);
 const purposes = [
-  { title: 'Misión', text: profile.mission, figure: 'mision', area: 'ia' },
-  { title: 'Visión', text: profile.vision, figure: 'vision', area: 'software' },
+  { title: 'Misión', text: about.mission, figure: 'mision', area: 'ia' },
+  { title: 'Visión', text: about.vision, figure: 'vision', area: 'software' },
 ] as const;
 
 ---
 
 <BaseLayout title="Información del club" description="Historia, misión y visión del Club de Inteligencia Artificial Politécnico de ESPOL.">
-  <PageHeader title="Aprendemos construyendo" description="Estudiamos, probamos y enseñamos lo que aprendemos. Así crece cada persona y crece el club." />
+  <PageHeader title={about.title} description={about.intro} />
   <DotCampus />
 
   <div class="border-t border-border bg-surface-1">
@@ -34,7 +34,7 @@ const purposes = [
       <h2 id="historia" class="type-h2">Nuestra historia</h2>
       <ol class="timeline mt-8 lg:grid lg:grid-cols-4 lg:gap-x-8" data-reveal-items="rise">
         {
-          profile.history.map((item) => (
+          about.history.map((item) => (
             <li class="relative pb-9 pl-12 last:pb-0 lg:pb-0 lg:pl-0 lg:pt-14">
               <p class="type-h2 text-text-strong">{item.period}</p>
               <h3 class="mt-1 font-semibold">{item.title}</h3>

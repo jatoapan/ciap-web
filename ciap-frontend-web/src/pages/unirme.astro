@@ -8,21 +8,24 @@ import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PhotoImage from '@/components/ui/PhotoImage.astro';
-import { getAreas, getClubPhotos, getRecruitment, getSiteSettings } from '@/lib/data';
+import { getAreas, getClubPhotos, getRecruitment, getSiteSettings, getTexts } from '@/lib/data';
 import { topicList } from '@/lib/labels';
 import { formatEventDate } from '@/lib/data/schedule';
 import { toViewer } from '@/lib/viewer';
 import { ArrowUpRight, Award, CalendarDays, FolderGit2, GraduationCap, Lightbulb, Presentation, Target, Users } from 'lucide-react';
 
-const [recruitment, site, photos, areas] = await Promise.all([getRecruitment(), getSiteSettings(), getClubPhotos(), getAreas()]);
+const [recruitment, site, photos, areas, { join }] = await Promise.all([getRecruitment(), getSiteSettings(), getClubPhotos(), getAreas(), getTexts()]);
 const [, friends] = photos;
 const opens = formatEventDate(recruitment.opensAt);
 const closes = formatEventDate(recruitment.closesAt);
+/** Icono y color de cada tarjeta, en el orden de sus textos. */
+const requirementIcons = [[GraduationCap, 'software'], [Target, 'ia'], [CalendarDays, 'agentes'], [Lightbulb, 'cloud']] as const;
+const benefitIcons = [[Presentation, 'agentes'], [FolderGit2, 'software'], [Users, 'datos'], [Award, 'investigacion']] as const;
 const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
 ---
 
 <BaseLayout title="Convocatoria" description="Requisitos, actividades y estado de la convocatoria para ingresar a CIAP.">
-  <PageHeader figure="unirme" title="Tu curiosidad tiene lugar aquí" description="Pedimos compromiso y trabajo en equipo. A cambio, aprendes haciendo y construyes proyectos propios.">
+  <PageHeader figure="unirme" title={join.title} description={join.intro}>
     <p slot="badge">
         <span data-convocatoria-es="abierta"><span class="pill"><span class="size-2.5 rounded-full bg-success" aria-hidden="true"></span>Convocatoria abierta, periodo {recruitment.period}</span></span>
         <span class="pill" data-convocatoria-es="pronto">La convocatoria abre el {opens.full}</span>
@@ -31,7 +34,7 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
       <div data-convocatoria-es="abierta" class="mt-8">
         {
           recruitment.formUrl ? (
-            <Button href={recruitment.formUrl} class="lit">Postular en Google Forms <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
+            <Button href={recruitment.formUrl} class="lit">Llenar el formulario <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
           ) : (
             <Button href={mail('Quiero unirme a CIAP')} class="lit">Postular por correo</Button>
           )
@@ -43,7 +46,7 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
           <Button href={mail('Avísenme de la próxima convocatoria')} class="lit">Pedir que me avisen</Button>
           <Button href="/eventos" variant="secondary">Ver próximos eventos</Button>
         </div>
-        <p class="mt-3 text-sm text-text-muted">Los eventos están abiertos a cualquier persona, haya o no convocatoria.</p>
+        <p class="mt-3 text-sm text-text-muted">Muchos eventos están abiertos a cualquier persona, haya o no convocatoria.</p>
       </div>
   </PageHeader>
 
@@ -51,10 +54,10 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
     <Container class="py-section">
       <h2 id="requisitos" class="type-h2">Requisitos para ingresar</h2>
       <ul data-reveal-items="rise" class="requirements mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <IconCard color="software" title="Estudiar en ESPOL" text="De cualquier carrera y semestre."><GraduationCap size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-          <IconCard color="ia" title="Ganas de aprender" text="No hace falta experiencia previa."><Target size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-          <IconCard color="agentes" title="Disponibilidad" text="Para talleres, reuniones y proyectos."><CalendarDays size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-          <IconCard color="cloud" title="Iniciativa" text="Para proponer ideas y trabajar en equipo."><Lightbulb size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          {join.requirements.map(({ title, text }, index) => {
+            const [Icon, color] = requirementIcons[index] ?? requirementIcons[0];
+            return <IconCard color={color} title={title} text={text}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>;
+          })}
       </ul>
     </Container>
   </section>
@@ -72,10 +75,10 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
           </figure>
         )}
         <ul data-reveal-items="rise" class="grid gap-4 sm:grid-cols-2">
-          <IconCard tile color="agentes" title="Talleres" text="Aplicas en el momento lo que aprendes, con la guía de otros miembros."><Presentation size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-          <IconCard tile color="software" title="Proyectos" text="Trabajo propio que puedes mostrar y explicar en una entrevista."><FolderGit2 size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-          <IconCard tile color="datos" title="Red de contactos" text="Conoces a docentes, profesionales y estudiantes de otras carreras."><Users size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-          <IconCard tile color="investigacion" title="Hackathones" text="Practicas trabajar en equipo, decidir rápido y presentar tus ideas."><Award size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          {join.benefits.map(({ title, text }, index) => {
+            const [Icon, color] = benefitIcons[index] ?? benefitIcons[0];
+            return <IconCard tile color={color} title={title} text={text}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>;
+          })}
         </ul>
       </div>
     </section>
@@ -92,7 +95,7 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
       </ul>
     </section>
     <div class="mt-12">
-      <CallToAction figure="ponente" title="¿No eres estudiante?" text="También puedes colaborar con el club en proyectos, eventos o investigación." href="/contacto#sumarse" action="Ver cómo colaboramos" />
+      <CallToAction figure="ponente" title={join.closingTitle} text={join.closingText} href="/contacto#sumarse" action="Ver cómo colaboramos" />
     </div>
     {friends && <Lightbox client:idle albums={[await toViewer('companeros', 'Vida en el club', [friends])]} />}
   </Container>

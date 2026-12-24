@@ -8,31 +8,30 @@ import Container from '@/components/ui/Container.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Filter from '@/components/ui/Filter.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAlbums, getEvents } from '@/lib/data';
+import { getEvents, getTexts } from '@/lib/data';
 import { formatEventDate, pastEvents } from '@/lib/data/schedule';
 import { eventPhotos, toViewer } from '@/lib/viewer';
 import { ArrowRight } from 'lucide-react';
 
-const [events, albums] = await Promise.all([getEvents(), getAlbums()]);
+const [events, { past: texts }] = await Promise.all([getEvents(), getTexts()]);
 const past = pastEvents(events, new Date()).map((event) => ({
   event,
   year: formatEventDate(event.startsAt).year,
-  album: albums.find((album) => album.slug === event.album),
 }));
-const viewer = await Promise.all(past.map(({ event, album }) => toViewer(event.slug, event.title, eventPhotos(event, album))));
+const viewer = await Promise.all(past.map(({ event }) => toViewer(event.slug, event.title, eventPhotos(event))));
 const years = [...new Set(past.map(({ year }) => year))];
 ---
 
 <BaseLayout title="Eventos pasados" description="Archivo de talleres, charlas y hackathones realizados por CIAP.">
-  <PageHeader figure="archivo" title="Eventos pasados" description="Lo que organizamos y lo que vivimos, con sus fotos." />
+  <PageHeader figure="archivo" title={texts.title} description={texts.intro} />
   <Container class="pb-section">
-    <Filter name="anio" legend="Año" hideLegend target="archivo" options={years.map((year) => ({ value: year, label: year }))} />
+    {years.length > 1 && <Filter name="anio" legend="Año" hideLegend target="archivo" options={years.map((year) => ({ value: year, label: year }))} />}
     <h2 class="sr-only">Archivo</h2>
     <ul id="archivo" data-reveal-items="rise" class="mt-9">
       {
-        past.map(({ event, year, album }) => (
+        past.map(({ event, year }) => (
           <li data-anio={year} class="[&[hidden]]:hidden">
-            <ArchiveRow event={event} album={album} />
+            <ArchiveRow event={event} />
           </li>
         ))
       }
@@ -40,7 +39,7 @@ const years = [...new Set(past.map(({ year }) => year))];
         <EmptyState title="No hay eventos en este año" />
       </li>
     </ul>
-    <SceneNote photos={past.map(({ event }) => event.image)} />
+    <SceneNote photos={past.map(({ event }) => eventPhotos(event)[0])} />
     <p class="mt-10 text-center">
       <Button href="/galeria" variant="secondary">Ver toda la galería <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
     </p>

@@ -1,0 +1,28 @@
+---
+/** Dibujo de puntos sobre color plano: ocupa el sitio de una imagen que aún no existe. */
+import type { Figure } from '@/lib/dot-figures';
+import type { AreaSlug } from '@/types/domain';
+import DotBoard from './DotBoard.astro';
+
+interface Props {
+  /** Único en la página. */
+  id: string;
+  figure: Figure;
+  area: AreaSlug;
+  class?: string;
+}
+
+const { id, figure, area, class: className } = Astro.props;
+const box = `dibujo-${id}`;
+---
+
+<div data-area={area} aria-hidden="true" class:list={['art relative grid place-items-center overflow-hidden', className]}>
+  <DotBoard class="absolute inset-0" box={box} cells={34} show={[{ figure, tint: '#ffffff' }]} />
+  <div id={box} class="h-4/5 aspect-square"></div>
+</div>
+
+<style>
+  .art {
+    background: var(--area);
+  }
+</style>

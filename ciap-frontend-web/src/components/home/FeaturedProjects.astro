@@ -5,6 +5,7 @@ import Badge from '@/components/ui/Badge.astro';
 import Button from '@/components/ui/Button.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Section from '@/components/ui/Section.astro';
+import DotArt from '@/components/ui/DotArt.astro';
 import PhotoImage from '@/components/ui/PhotoImage.astro';
 import { getAreas, getFeaturedProjects } from '@/lib/data';
 import { ArrowRight } from 'lucide-react';
@@ -28,7 +29,7 @@ const [main, ...others] = projects;
               <li>
                 <article class="card relative grid items-center gap-x-6 gap-y-4 sm:grid-cols-[1.15fr_1fr] md:grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
                   <div class="overflow-hidden rounded-lg border border-border-control/60" style={{ viewTransitionName: `proyecto-${project.slug}` }}>
-                    <PhotoImage photo={project.image} alt="" width={720} height={450} fit="cover" layout="constrained" sizes="(min-width: 1024px) 320px, 100vw" format="webp" class="aspect-[16/10] object-cover w-full" />
+                    {project.images[0] ? <PhotoImage photo={project.images[0]} alt="" width={720} height={450} fit="cover" layout="constrained" sizes="(min-width: 1024px) 320px, 100vw" format="webp" class="aspect-[16/10] object-cover w-full" /> : <DotArt id={project.slug} figure={project.area} area={project.area} class="aspect-[16/10] w-full" />}
                   </div>
                   <div>
                     <Badge area={project.area}>{areaTitle.get(project.area)}</Badge>

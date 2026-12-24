@@ -4,14 +4,14 @@ import BoardGrid from '@/components/sections/BoardGrid.astro';
 import Container from '@/components/ui/Container.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getBoards } from '@/lib/data';
+import { getBoards, getTexts } from '@/lib/data';
 import { ArrowRight, ChevronDown, History } from 'lucide-react';
 
-const [current, ...previous] = await getBoards();
+const [[current, ...previous], { board: texts }] = await Promise.all([getBoards(), getTexts()]);
 ---
 
 <BaseLayout title="Directiva" description="Equipo que coordina CIAP y directivas de periodos anteriores.">
-  <PageHeader figure="directiva" title="Directiva del club" description="Detrás de cada evento hay quien lo planifica, lo organiza y llega antes que el resto.">
+  <PageHeader figure="directiva" title={texts.title} description={texts.intro}>
     {current && <p slot="badge" class="pill">Periodo {current.period}</p>}
   </PageHeader>
   <Container class="pb-section">

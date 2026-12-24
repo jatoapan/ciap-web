@@ -2,7 +2,7 @@
 import DotCampus from '@/components/sections/DotCampus.astro';
 import Container from '@/components/ui/Container.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
-import { getCreditedPhotos, getSiteSettings } from '@/lib/data';
+import { getCreditedPhotos, getSiteSettings, getTexts } from '@/lib/data';
 import { currentState, footerNav } from '@/lib/navigation';
 import Logo from './Logo.astro';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { scene: showScene = false } = Astro.props;
-const site = await getSiteSettings();
+const [site, { footer }] = await Promise.all([getSiteSettings(), getTexts()]);
 const hasCredits = (await getCreditedPhotos()).length > 0;
 const { pathname } = Astro.url;
 const linkClass =
@@ -27,7 +27,7 @@ const linkClass =
       <a href="/" aria-label="CIAP, ir al inicio" class="inline-block rounded-sm">
         <Logo height={64} />
       </a>
-      <p class="mt-4 max-w-[34ch] text-sm">Nos mueve entender cómo funcionan las cosas. Nos encuentras en ESPOL, Guayaquil.</p>
+      <p class="mt-4 max-w-[34ch] text-sm">{footer.phrase}</p>
       <ul class="-ml-3 mt-3 flex gap-1">
         {site.social.map(({ name, label, href }) => (
           <li>

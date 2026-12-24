@@ -13,34 +13,38 @@ const hasCredits = (await getCreditedPhotos()).length > 0;
 const hasGenerated = photos.some((photo) => photo.generated);
 ---
 
-<Section id="vida-en-el-club" title="Vida en el club">
-  <Button slot="action" href="/galeria" variant="secondary">
-    Ver la galería <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
-  </Button>
-  <ul data-reveal-items="open" class="mosaic grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
-    {
-      photos.map((photo, index) => (
-        <li class="relative overflow-hidden rounded-lg bg-surface-2">
-          <PhotoLink photo={photo} album="fotos-del-club" index={index} class="absolute inset-0">
-          <PhotoImage
-            photo={photo}
-            alt={photo.alt}
-            layout="full-width"
-            sizes={index === 0 ? '(min-width: 1024px) 830px, 100vw' : '(min-width: 1024px) 410px, 50vw'}
-            format="webp"
-            class="absolute inset-0 size-full object-cover"
-          />
-          </PhotoLink>
-        </li>
-      ))
-    }
-  </ul>
-  {hasCredits && <p class="mt-4 text-sm text-text-muted">
-    {hasGenerated && 'Las escenas con personas son ilustrativas, generadas con IA. Las del monumento y la FIEC son de ESPOL. '}
-    <a href="/creditos" class="underline underline-offset-4 hover:text-text-strong">Autoría y licencias</a>
-  </p>}
-  <Lightbox client:idle albums={[await toViewer('fotos-del-club', 'Vida en el club', photos)]} />
-</Section>
+{
+  photos.length > 0 && (
+    <Section id="vida-en-el-club" title="Vida en el club">
+      <Button slot="action" href="/galeria" variant="secondary">
+        Ver la galería <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
+      </Button>
+      <ul data-reveal-items="open" class="mosaic grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
+        {
+          photos.map((photo, index) => (
+            <li class="relative overflow-hidden rounded-lg bg-surface-2">
+              <PhotoLink photo={photo} album="fotos-del-club" index={index} class="absolute inset-0">
+              <PhotoImage
+                photo={photo}
+                alt={photo.alt}
+                layout="full-width"
+                sizes={index === 0 ? '(min-width: 1024px) 830px, 100vw' : '(min-width: 1024px) 410px, 50vw'}
+                format="webp"
+                class="absolute inset-0 size-full object-cover"
+              />
+              </PhotoLink>
+            </li>
+          ))
+        }
+      </ul>
+      {hasCredits && <p class="mt-4 text-sm text-text-muted">
+        {hasGenerated && 'Las escenas con personas son ilustrativas, generadas con IA. Las del monumento y la FIEC son de ESPOL. '}
+        <a href="/creditos" class="underline underline-offset-4 hover:text-text-strong">Autoría y licencias</a>
+      </p>}
+      <Lightbox client:idle albums={[await toViewer('fotos-del-club', 'Vida en el club', photos)]} />
+    </Section>
+  )
+}
 
 <style>
   .mosaic li {
@@ -61,6 +65,9 @@ const hasGenerated = photos.some((photo) => photo.generated);
     }
     .mosaic li:first-child {
       grid-column: span 8;
+    }
+    .mosaic li:only-child {
+      grid-column: 1 / -1;
     }
     .mosaic li:nth-child(3) {
       grid-column: span 3;

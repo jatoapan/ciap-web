@@ -6,14 +6,12 @@ import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import DotBoard from '@/components/ui/DotBoard.astro';
 import { areaShort } from '@/lib/labels';
-import { getAchievements, getAreas } from '@/lib/data';
+import { getAreas, getTexts } from '@/lib/data';
 import type { AreaSlug } from '@/types/domain';
 import { Image } from 'astro:assets';
 import { ArrowRight, Trophy } from 'lucide-react';
 
-const [areas, achievements] = await Promise.all([getAreas(), getAchievements()]);
-const first = achievements[0]?.period.split('–')[0];
-const last = achievements.at(-1)?.period.split('–')[1];
+const [areas, { home }] = await Promise.all([getAreas(), getTexts()]);
 /** Los mismos valores que `--color-area-*-ink` (el lienzo no lee variables). */
 const inks: Record<AreaSlug, string> = {
   ia: '#f47cb8',
@@ -31,11 +29,11 @@ const inks: Record<AreaSlug, string> = {
   <Container class="content relative">
     <div class="relative z-1 max-lg:text-center">
       <p class="pill mb-6">
-        <Trophy size={18} strokeWidth={1.5} aria-hidden="true" />3.º Mejor Club ESPOL, {first}–{last}
+        <Trophy size={18} strokeWidth={1.5} aria-hidden="true" />{home.rank} lugar entre los clubes de ESPOL
       </p>
       <h1 class="title text-text-strong">Donde la <span class="text-brand">Inteligencia Artificial</span> cobra vida</h1>
       <p class="mt-6 max-w-[44ch] text-lead max-lg:mx-auto">
-        Somos el Club de Inteligencia Artificial Politécnico, de ESPOL. Llevamos lo que construimos fuera del salón: lo presentamos en eventos, lo ponemos a prueba y lo mejoramos.
+        {home.description}
       </p>
       <div class="mt-8 flex flex-wrap gap-3 max-lg:justify-center">
         <JoinButton class="lit" />

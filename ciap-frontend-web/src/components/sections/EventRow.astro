@@ -1,7 +1,7 @@
 ---
 import Badge from '@/components/ui/Badge.astro';
-import { formatEventDate } from '@/lib/data/schedule';
-import { eventModes, eventPlace, eventTypes as types } from '@/lib/labels';
+import { formatEventDate, formatEventSpan } from '@/lib/data/schedule';
+import { audiences, eventCategories } from '@/lib/labels';
 import type { ClubEvent } from '@/types/domain';
 import { ArrowRight } from 'lucide-react';
 
@@ -17,17 +17,19 @@ interface Props {
 
 const { event, past = false, detailed = false, compact = false, hidden = false } = Astro.props;
 const date = formatEventDate(event.startsAt);
+const span = formatEventSpan(event);
+const category = eventCategories[event.category];
 ---
 
 <li
   data-ends={event.endsAt}
   hidden={hidden}
-  data-tipo={event.type}
+  data-tipo={event.category}
   class="event-row surface-panel transition-control relative grid items-center gap-x-6 gap-y-3 p-4 hover:border-border-control hover:bg-surface-2 sm:grid-cols-[5.5rem_1fr_auto] sm:px-6 sm:py-5 [&[hidden]]:hidden"
 >
   <time datetime={event.startsAt} class="flex items-center gap-3 sm:block sm:text-center">
-    <span class="sr-only">{date.full}, {date.time}</span>
-    <span aria-hidden="true" class:list={['day block font-bold leading-none', past ? 'text-text' : 'upcoming']} data-area={types[event.type].area}>{date.day}</span>
+    <span class="sr-only">{span.date}, {date.time}</span>
+    <span aria-hidden="true" class:list={['day block font-bold leading-none', past ? 'text-text' : 'upcoming']} data-area={category.area}>{date.day}</span>
     <span aria-hidden="true" class="text-sm text-text-muted sm:mt-1.5 sm:block">
       <span class="capitalize">{date.month}</span> {date.year}
     </span>
@@ -36,11 +38,11 @@ const date = formatEventDate(event.startsAt);
     <h3 class="text-lead font-semibold leading-snug">
       <a href={`/eventos/${event.slug}`} class="row-link">{event.title}</a>
     </h3>
-    <p class="mt-0.5 text-sm text-text-muted">{date.time}, {eventPlace(event)}</p>
+    <p class="mt-0.5 text-sm text-text-muted">{date.time}{span.until && `, ${span.until}`}, {event.place}</p>
     {detailed && <p class="mt-2 max-w-[70ch]">{event.summary}</p>}
     <p class="mt-2.5 flex flex-wrap gap-2">
-      <Badge area={types[event.type].area}>{types[event.type].label}</Badge>
-      <Badge>{eventModes[event.mode]}</Badge>
+      <Badge area={category.area}>{category.label}</Badge>
+      <Badge>{audiences[event.audience]}</Badge>
       {past && <Badge>Finalizado</Badge>}
     </p>
   </div>

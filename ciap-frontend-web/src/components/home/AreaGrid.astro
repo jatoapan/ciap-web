@@ -1,14 +1,14 @@
 ---
 /** Las áreas en piezas de distinto tamaño, cada una con su dibujo. */
 import Section from '@/components/ui/Section.astro';
-import { getAreas } from '@/lib/data';
+import { getAreas, getTexts } from '@/lib/data';
 import { topicList } from '@/lib/labels';
 import AreaArt from './AreaArt.astro';
 
-const areas = await getAreas();
+const [areas, { home }] = await Promise.all([getAreas(), getTexts()]);
 ---
 
-<Section id="areas" title="En qué trabajamos" description="Somos un club de tecnología. La inteligencia artificial es el punto de partida; las demás áreas la convierten en algo que funciona.">
+<Section id="areas" title="En qué trabajamos" description={home.areas}>
   <ul data-reveal-items="rise" class="bento grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {
       areas.map(({ slug, title, description, topics }) => (

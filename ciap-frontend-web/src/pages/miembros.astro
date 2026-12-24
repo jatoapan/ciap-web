@@ -4,16 +4,16 @@ import MemberList from '@/components/sections/MemberList.astro';
 import Container from '@/components/ui/Container.astro';
 import Tabs from '@/components/ui/Tabs.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getMembers } from '@/lib/data';
+import { getMembers, getTexts } from '@/lib/data';
 import { ArrowRight } from 'lucide-react';
 
-const members = await getMembers();
+const [members, { members: texts }] = await Promise.all([getMembers(), getTexts()]);
 const active = members.filter((member) => !member.graduated);
 const graduated = members.filter((member) => member.graduated);
 ---
 
 <BaseLayout title="Miembros" description="Estudiantes activos y graduados que forman parte de CIAP.">
-  <PageHeader figure="miembros" title="Miembros del club" description="Carreras distintas, una misma mesa. Aquí están las personas del club, con su carrera y sus perfiles." />
+  <PageHeader figure="miembros" title={texts.title} description={texts.intro} />
   <Container class="pb-section">
     <h2 class="sr-only">Listado</h2>
     <Tabs

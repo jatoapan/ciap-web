@@ -5,10 +5,12 @@ import IconCard from '@/components/sections/IconCard.astro';
 import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getSiteSettings } from '@/lib/data';
+import { getSiteSettings, getTexts } from '@/lib/data';
 import { ArrowUpRight, Blocks, CalendarDays, FlaskConical, Handshake, Mail, MapPin, Share2 } from 'lucide-react';
 
-const site = await getSiteSettings();
+const [site, { contact }] = await Promise.all([getSiteSettings(), getTexts()]);
+/** Icono y color de cada tarjeta, en el orden de sus textos. */
+const wayIcons = [[Blocks, 'software'], [CalendarDays, 'agentes'], [FlaskConical, 'datos'], [Handshake, 'ia']] as const;
 const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
 /** Posición en % sobre el mapa; las calcula `scripts/campus-map.mjs`. */
 const places = [
@@ -23,8 +25,8 @@ const places = [
   <div class="scene relative overflow-clip border-b border-border">
     <Container class="relative z-1 flex flex-col justify-center py-12 lg:min-h-[inherit]">
       <div class="lg:max-w-[27rem]">
-        <h1 class="type-display">Hablemos</h1>
-        <p class="mt-4 text-lead">Cuéntanos tu idea, tu duda o tu propuesta.</p>
+        <h1 class="type-display">{contact.title}</h1>
+        <p class="mt-4 text-lead">{contact.intro}</p>
         <dl class="mt-8 grid gap-5">
           <div class="flex gap-4">
             <dt><Mail size={24} strokeWidth={1.5} aria-hidden="true" /><span class="sr-only">Correo</span></dt>
@@ -65,14 +67,14 @@ const places = [
       <h2 id="titulo-sumarse" class="type-h2">Cómo colaboramos</h2>
       <p class="mt-3 max-w-[56ch] text-lead">Con empresas, docentes, clubes, profesionales y cualquier persona con una idea. Estos son algunos caminos, y hay espacio para otros.</p>
       <ul data-reveal-items="rise" class="mt-9 grid gap-4 sm:grid-cols-2">
-        <IconCard tile color="software" title="Proyectos" text="Un reto real, un equipo que lo trabaja y un resultado que se puede mostrar."><Blocks size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-        <IconCard tile color="agentes" title="Eventos" text="Talleres, charlas, conferencias y hackathones organizados en conjunto."><CalendarDays size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-        <IconCard tile color="datos" title="Investigación" text="Experimentos y publicaciones sobre un tema de interés común."><FlaskConical size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
-        <IconCard tile color="ia" title="Experiencia y recursos" text="Mentorías, herramientas, espacios o patrocinio para llevar una idea más lejos."><Handshake size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+        {contact.ways.map(({ title, text }, index) => {
+          const [Icon, color] = wayIcons[index] ?? wayIcons[0];
+          return <IconCard tile color={color} title={title} text={text}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>;
+        })}
       </ul>
     </section>
     <div class="mt-12">
-      <CallToAction figure="alianza" title="¿Tienes una colaboración en mente?" text="Cuéntanos la idea. Los aportes, los tiempos y los créditos se acuerdan en conjunto." href={mail('Propuesta de colaboración')} action="Escribir al club" />
+      <CallToAction figure="alianza" title={contact.closingTitle} text={contact.closingText} href={mail('Propuesta de colaboración')} action="Escribir al club" />
     </div>
   </Container>
 </BaseLayout>

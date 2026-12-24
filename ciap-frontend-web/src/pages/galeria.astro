@@ -6,26 +6,24 @@ import PageHeader from '@/components/sections/PageHeader.astro';
 import Container from '@/components/ui/Container.astro';
 import Filter from '@/components/ui/Filter.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAlbums, getCreditedPhotos, getEvents } from '@/lib/data';
-import { albumCategories, toOptions } from '@/lib/labels';
+import { getAlbums, getCreditedPhotos, getTexts } from '@/lib/data';
+import { usedCategories } from '@/lib/labels';
 import { toViewer } from '@/lib/viewer';
 
-const [albums, events, credited] = await Promise.all([getAlbums(), getEvents(), getCreditedPhotos()]);
-const years = [...new Set(albums.map((album) => String(album.year)))].sort().reverse();
+const [albums, credited, { gallery }] = await Promise.all([getAlbums(), getCreditedPhotos(), getTexts()]);
+const categories = usedCategories(albums);
+const years = [...new Set(albums.map(({ year }) => year))];
 const viewer = await Promise.all(
-  albums.map((album) => {
-    const event = events.find((item) => item.album === album.slug);
-    return toViewer(album.slug, album.title, album.photos, event && { href: `/eventos/${event.slug}`, label: 'Ver el evento' });
-  }),
+  albums.map(({ slug, title, photos }) => toViewer(slug, title, photos, { href: `/eventos/${slug}`, label: 'Ver el evento' })),
 );
 ---
 
-<BaseLayout title="Galería" description="Álbumes de fotos de talleres, hackathones, delegaciones y premiaciones de CIAP.">
-  <PageHeader figure="galeria" title="Galería del club" description="Lo que no cabe en un informe: las caras, los nervios y las celebraciones." />
+<BaseLayout title="Galería" description="Fotos de los talleres, charlas, hackathones y otros eventos de CIAP.">
+  <PageHeader figure="galeria" title={gallery.title} description={gallery.intro} />
   <Container>
     <div class="flex flex-wrap justify-between gap-x-10 gap-y-5">
-      <Filter name="categoria" legend="Tipo de álbum" target="albumes" options={toOptions(albumCategories)} />
-      <Filter name="anio" legend="Año" target="albumes" options={years.map((year) => ({ value: year, label: year }))} />
+      {categories.length > 1 && <Filter name="categoria" legend="Categoría" target="albumes" allLabel="Todas" options={categories} />}
+      {years.length > 1 && <Filter name="anio" legend="Año" target="albumes" options={years.map((year) => ({ value: year, label: year }))} />}
     </div>
   </Container>
   <section aria-labelledby="titulo-albumes">
@@ -38,7 +36,7 @@ const viewer = await Promise.all(
       <a href="/creditos" class="underline underline-offset-4 hover:text-text-strong">Autoría y licencias</a>
     </p>}
     <div class="mt-10">
-      <CallToAction figure="eventos" title="¿Quieres salir en la próxima foto?" text="Los eventos del club están abiertos a todo el público." href="/eventos" action="Ver próximos eventos" />
+      <CallToAction figure="eventos" title={gallery.closingTitle} text={gallery.closingText} href="/eventos" action="Ver próximos eventos" />
     </div>
     <Lightbox client:load albums={viewer} />
   </Container>

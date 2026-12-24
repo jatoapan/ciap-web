@@ -40,7 +40,7 @@ const networks = [
   <div class:list={['min-w-0', stacked && 'mt-5 grid justify-items-center']}>
     {tag && <Badge>{tag}</Badge>}
     <h3 class:list={['font-semibold leading-snug', stacked && 'mt-3 sm:text-lead']}>{person.name}</h3>
-    <p class="mt-0.5 text-sm text-text-muted">{person.career}</p>
+    <p class="mt-0.5 text-sm text-text-muted">{person.career}{person.faculty && `, ${person.faculty}`}</p>
   </div>
   <ul class:list={['flex gap-1', stacked ? 'mt-3' : 'col-start-2 -mb-2 -ml-3 mt-1']}>
     {

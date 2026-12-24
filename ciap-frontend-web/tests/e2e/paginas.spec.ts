@@ -9,8 +9,10 @@ const pages = {
   'eventos-pasados': '/eventos/pasados',
   'evento-detalle': '/eventos/taller-de-agentes',
   'evento-pasado': '/eventos/hackathon-2025',
+  'evento-sin-imagen': '/eventos/hackathon-de-ia',
   proyectos: '/proyectos',
   'proyecto-detalle': '/proyectos/asistente-del-campus',
+  'proyecto-sin-imagen': '/proyectos/panel-de-despliegues',
   galeria: '/galeria',
   unirme: '/unirme',
   contacto: '/contacto',
@@ -68,19 +70,22 @@ test('directiva: el acordeón se abre con teclado y deja un periodo abierto', as
   await expect(page.locator('main details[open]')).toHaveCount(1);
 });
 
-test('eventos: filtro por tipo, vacío y agenda vencida', async ({ page }) => {
+test('eventos: filtro por categoría, varios días y agenda vencida', async ({ page }) => {
   await page.goto('/eventos');
   const rows = page.locator('#agenda > [data-ends]:visible');
   await expect(rows).toHaveCount(3);
-  await page.getByRole('radio', { name: 'Hackathon' }).check();
+  // Solo salen las categorías que tienen algún evento.
+  await expect(page.getByRole('radio')).toHaveCount(4);
+  await page.getByRole('radio', { name: 'Hackathon o concurso' }).check();
   await expect(rows).toHaveCount(1);
-  await page.getByRole('radio', { name: 'Virtual' }).check();
-  await expect(rows).toHaveCount(0);
-  await page.getByRole('radio', { name: 'Todos' }).check();
-  await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText('En línea');
-  await page.getByRole('radio', { name: 'Convocatoria' }).check();
-  await expect(page.getByText('No hay eventos programados')).toBeVisible();
+  await expect(rows).toContainText('hasta el 6 de junio');
+  await expect(rows).toContainText('Comunidad ESPOL');
+  await page.goto('/eventos/hackathon-de-ia');
+  await expect(page.getByText('Del 4 al 6 de junio de 2027')).toBeVisible();
+  // Sin enlace de registro no hay botón.
+  await expect(page.getByRole('link', { name: 'Registrarme' })).toHaveCount(0);
+  await page.goto('/eventos/taller-de-agentes');
+  await expect(page.getByRole('link', { name: 'Registrarme' })).toBeVisible();
 
   await page.clock.setFixedTime(new Date('2030-01-01T12:00:00-05:00'));
   await page.goto('/eventos');
@@ -88,12 +93,12 @@ test('eventos: filtro por tipo, vacío y agenda vencida', async ({ page }) => {
   await expect(page.getByText('No hay eventos programados')).toBeVisible();
   await page.goto('/eventos/taller-de-agentes');
   await expect(page.getByText('Finalizado')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Registrarme por correo' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Registrarme' })).toBeHidden();
 });
 
 test('eventos pasados: filtro por año y las fotos se abren sin salir de la página', async ({ page }) => {
   await page.goto('/eventos/pasados');
-  await expect(page.locator('#archivo article')).toHaveCount(5);
+  await expect(page.locator('#archivo article')).toHaveCount(6);
   await page.getByRole('radio', { name: '2025' }).check();
   await expect(page.locator('#archivo article:visible')).toHaveCount(2);
   await page.getByRole('link', { name: 'Ver fotos (3)' }).click();
@@ -181,22 +186,22 @@ test('galería: botones, arrastre y título de la tira', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/galeria');
   const name = page.locator('ciap-strip .name');
-  await expect(name).toHaveText('Taller de agentes');
+  await expect(name).toHaveText('Construye tu primer agente');
   await page.getByRole('button', { name: 'Álbum siguiente' }).click();
-  await expect(name).toHaveText('Hackathon interno');
+  await expect(name).toHaveText('Recorrido por los laboratorios');
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 
   // Arrastrar mueve la tira y no abre el álbum; un clic sí.
-  const box = (await page.locator('a[data-album="hackathon-2025"]').boundingBox())!;
+  const box = (await page.locator('a[data-album="visita-fiec"]').boundingBox())!;
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + 100, y);
   await page.mouse.down();
   await page.mouse.move(box.x + 500, y, { steps: 8 });
   await page.mouse.up();
-  await expect(name).toHaveText('Taller de agentes');
+  await expect(name).toHaveText('Construye tu primer agente');
   await expect(page.getByRole('dialog')).toBeHidden();
-  await page.locator('a[data-album="taller-de-agentes"]').click();
-  await expect(page.getByRole('dialog', { name: 'Álbum: Taller de agentes' })).toBeVisible();
+  await page.locator('a[data-album="primer-agente"]').click();
+  await expect(page.getByRole('dialog', { name: 'Álbum: Construye tu primer agente' })).toBeVisible();
 });
 
 test('galería: en el teléfono, el álbum con foco queda a la vista', async ({ page }) => {
@@ -224,13 +229,13 @@ test('demostración del asistente: responde y cambia la ruta', async ({ page }) 
   expect(await route.getAttribute('d')).not.toBe(before);
 });
 
-test('galería: tipo y año se combinan', async ({ page }) => {
+test('galería: categoría y año se combinan', async ({ page }) => {
   await page.goto('/galeria');
   const albums = page.locator('#albumes a[data-album]:visible');
   await expect(albums).toHaveCount(4);
   await page.getByRole('radio', { name: '2026' }).check();
   await expect(albums).toHaveCount(2);
-  await page.getByRole('radio', { name: 'Hackathones' }).check();
+  await page.getByRole('radio', { name: 'Hackathon o concurso' }).check();
   await expect(page.getByText('No hay álbumes con esos filtros')).toBeVisible();
 });
 

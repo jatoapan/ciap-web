@@ -6,7 +6,7 @@
 import Container from '@/components/ui/Container.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import PhotoImage from '@/components/ui/PhotoImage.astro';
-import { albumCategories } from '@/lib/labels';
+import { eventCategories } from '@/lib/labels';
 import type { Album } from '@/types/domain';
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 
@@ -25,13 +25,13 @@ const buttonClass = 'transition-control grid size-12 place-items-center rounded-
       albums.map((album, index) => {
         const cover = album.photos[0];
         return (
-          <li id={album.slug} data-album-item data-title={album.title} data-meta={`${albumCategories[album.category]}, ${album.year}`} data-categoria={album.category} data-anio={album.year} class="item [&[hidden]]:hidden">
+          <li id={album.slug} data-album-item data-title={album.title} data-meta={`${eventCategories[album.category].label}, ${album.year}`} data-categoria={album.category} data-anio={album.year} class="item [&[hidden]]:hidden">
             <a href={`#${album.slug}`} data-album={album.slug} draggable="false" class="block">
               <span class="mb-3 flex justify-between gap-4 text-sm"><span class="font-semibold text-text-strong">{album.title}</span><span>{album.year}</span></span>
               <span class="picture relative block overflow-hidden rounded-lg">
                 {cover && <PhotoImage photo={cover} alt="" layout="full-width" sizes="(min-width: 1024px) 40vw, 80vw" format="webp" loading={index < 3 ? 'eager' : 'lazy'} draggable="false" class="absolute inset-0 size-full object-cover" />}
                 <span class="count absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold text-text-strong">
-                  {album.photos.length} fotos <Expand size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {album.photos.length} {album.photos.length === 1 ? 'foto' : 'fotos'} <Expand size={16} strokeWidth={1.75} aria-hidden="true" />
                 </span>
               </span>
             </a>
@@ -40,7 +40,7 @@ const buttonClass = 'transition-control grid size-12 place-items-center rounded-
       })
     }
     <li data-filter-empty hidden={albums.length > 0} class="mx-auto w-full max-w-reading [&[hidden]]:hidden">
-      {albums.length > 0 ? <EmptyState title="No hay álbumes con esos filtros" description="Prueba con otro tipo o con otro año." /> : <EmptyState title="Pronto publicaremos los primeros álbumes" />}
+      {albums.length > 0 ? <EmptyState title="No hay álbumes con esos filtros" description="Prueba con otra categoría o con otro año." /> : <EmptyState title="Pronto publicaremos los primeros álbumes" />}
     </li>
   </ul>
   <div data-caption data-requires-js>

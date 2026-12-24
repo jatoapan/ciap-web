@@ -1,48 +1,51 @@
 ---
 /** Evento ya realizado: una línea del archivo con su foto a un lado. */
-import { formatEventDate } from '@/lib/data/schedule';
-import { eventModes, eventTypes } from '@/lib/labels';
+import { formatEventDate, formatEventSpan } from '@/lib/data/schedule';
+import { audiences, eventCategories } from '@/lib/labels';
 import Badge from '@/components/ui/Badge.astro';
+import DotArt from '@/components/ui/DotArt.astro';
 import PhotoImage from '@/components/ui/PhotoImage.astro';
-import type { Album, ClubEvent } from '@/types/domain';
+import type { ClubEvent } from '@/types/domain';
 import PhotoLink from './PhotoLink.astro';
 import { eventPhotos } from '@/lib/viewer';
 import { ArrowRight, Camera } from 'lucide-react';
 
 interface Props {
   event: ClubEvent;
-  album?: Album | undefined;
 }
 
-const { event, album } = Astro.props;
+const { event } = Astro.props;
 const date = formatEventDate(event.startsAt);
-const type = eventTypes[event.type];
-const total = eventPhotos(event, album).length;
+const category = eventCategories[event.category];
+const photos = eventPhotos(event);
+const [cover] = photos;
 ---
 
-<article data-area={type.area} class="row card relative grid items-center gap-x-8 gap-y-4 py-7 sm:grid-cols-[7.5rem_1fr] lg:grid-cols-[7.5rem_1fr_17rem]">
+<article data-area={category.area} class="row card relative grid items-center gap-x-8 gap-y-4 py-7 sm:grid-cols-[7.5rem_1fr] lg:grid-cols-[7.5rem_1fr_17rem]">
   <time datetime={event.startsAt} class="max-sm:flex max-sm:items-baseline max-sm:gap-3">
-    <span class="sr-only">{date.full}</span>
+    <span class="sr-only">{formatEventSpan(event).date}</span>
     <span aria-hidden="true" class="day block">{date.day}</span>
     <span aria-hidden="true" class="block text-sm"><span class="capitalize">{date.month}</span> {date.year}</span>
   </time>
   <div class="min-w-0">
-    <p class="flex flex-wrap items-center gap-2 text-sm font-semibold"><span class="type">{type.label}</span> <Badge>{eventModes[event.mode]}</Badge></p>
+    <p class="flex flex-wrap items-center gap-2 text-sm font-semibold"><span class="type">{category.label}</span> <Badge>{audiences[event.audience]}</Badge></p>
     <h3 class="type-h3 mt-1 lg:text-h2 lg:leading-tight"><a href={`/eventos/${event.slug}`} class="link">{event.title}</a></h3>
     <p class="mt-2 max-w-[60ch]">{event.summary}</p>
     <div class="mt-3 flex flex-wrap items-center gap-x-6">
       <span aria-hidden="true" class="inline-flex min-h-target items-center gap-2 font-semibold text-link">Ver detalles <ArrowRight className="arrow-nudge" size={18} strokeWidth={1.5} /></span>
-      {album && (
-        <a href={`/galeria#${album.slug}`} data-album={event.slug} class="relative z-1 inline-flex min-h-target items-center gap-2 font-semibold text-text-strong underline-offset-4 hover:underline">
-          <Camera size={18} strokeWidth={1.5} aria-hidden="true" /> Ver fotos ({total})
+      {event.photos.length > 0 && (
+        <a href={`/galeria#${event.slug}`} data-album={event.slug} class="relative z-1 inline-flex min-h-target items-center gap-2 font-semibold text-text-strong underline-offset-4 hover:underline">
+          <Camera size={18} strokeWidth={1.5} aria-hidden="true" /> Ver fotos ({photos.length})
         </a>
       )}
     </div>
   </div>
-  {event.image && (
-    <PhotoLink photo={event.image} album={event.slug} class="photo relative z-1 rounded-lg sm:max-lg:col-start-2">
-      <PhotoImage photo={event.image} alt={event.image.alt} width={680} height={440} fit="cover" layout="constrained" sizes="(min-width: 1024px) 272px, 100vw" format="webp" class="aspect-[17/11] w-full object-cover" />
+  {cover ? (
+    <PhotoLink photo={cover} album={event.slug} class="photo relative z-1 rounded-lg sm:max-lg:col-start-2">
+      <PhotoImage photo={cover} alt={cover.alt} width={680} height={440} fit="cover" layout="constrained" sizes="(min-width: 1024px) 272px, 100vw" format="webp" class="aspect-[17/11] w-full object-cover" />
     </PhotoLink>
+  ) : (
+    <DotArt id={event.slug} figure={category.figure} area={category.area} class="aspect-[17/11] w-full rounded-lg sm:max-lg:col-start-2" />
   )}
 </article>
 

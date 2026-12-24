@@ -6,20 +6,19 @@ import Container from '@/components/ui/Container.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Filter from '@/components/ui/Filter.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getEvents } from '@/lib/data';
+import { getEvents, getTexts } from '@/lib/data';
 import { upcomingEvents } from '@/lib/data/schedule';
-import { eventModes, eventTypes, toOptions } from '@/lib/labels';
+import { usedCategories } from '@/lib/labels';
 
-const upcoming = upcomingEvents(await getEvents(), new Date());
+const [events, { events: texts }] = await Promise.all([getEvents(), getTexts()]);
+const upcoming = upcomingEvents(events, new Date());
+const categories = usedCategories(upcoming);
 ---
 
-<BaseLayout title="Próximos eventos" description="Talleres, charlas y hackathones de CIAP, abiertos a todo el público.">
-  <PageHeader figure="eventos" title="Próximos eventos" description="Abiertos a cualquier persona, sea o no de ESPOL. Aparta la fecha y trae a alguien." />
+<BaseLayout title="Próximos eventos" description="Agenda de talleres, charlas, hackathones y otras actividades de CIAP.">
+  <PageHeader figure="eventos" title={texts.title} description={texts.intro} />
   <Container class="pb-section">
-    <div class="flex flex-wrap gap-x-10 gap-y-5">
-      <Filter name="tipo" legend="Tipo de evento" target="agenda" options={toOptions(eventTypes)} />
-      <Filter name="modalidad" legend="Modalidad" target="agenda" allLabel="Todas" options={toOptions(eventModes)} />
-    </div>
+    {categories.length > 1 && <Filter name="tipo" legend="Categoría" target="agenda" allLabel="Todas" options={categories} />}
     <h2 class="sr-only">Agenda</h2>
     <ul id="agenda" data-reveal-items="rise" class="mt-7 grid gap-4 lg:grid-cols-2">
       {upcoming.map((event) => <EventPoster event={event} agenda />)}
@@ -37,7 +36,7 @@ const upcoming = upcomingEvents(await getEvents(), new Date());
       }
     </script>
     <div class="mt-8">
-      <CallToAction figure="archivo" title="¿Buscas algo que ya pasó?" text="Ahí están los eventos anteriores, con sus fotos." href="/eventos/pasados" action="Ver eventos pasados" />
+      <CallToAction figure="archivo" title={texts.closingTitle} text={texts.closingText} href="/eventos/pasados" action="Ver eventos pasados" />
     </div>
   </Container>
 </BaseLayout>
