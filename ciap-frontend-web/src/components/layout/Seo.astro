@@ -1,0 +1,47 @@
+---
+import { getSiteSettings } from '@/lib/data';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex: boolean;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description, noindex, image = '/og.png', type = 'website' } = Astro.props;
+const site = await getSiteSettings();
+const fullTitle = title === site.name ? `${site.name} · ${site.fullName}` : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
+const isHome = Astro.url.pathname === '/';
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.fullName,
+  alternateName: site.name,
+  url: new URL('/', Astro.site).href,
+  logo: imageUrl,
+  email: site.email,
+  ...(site.social.length > 0 && { sameAs: site.social.map((link) => link.href) }),
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta property="og:type" content={type} />
+<meta property="og:locale" content="es_EC" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={`Logo de ${site.name}, ${site.fullName}`} />
+<meta name="twitter:card" content="summary_large_image" />
+{
+  isHome && (
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
+  )
+}
