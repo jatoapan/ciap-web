@@ -1,18 +1,14 @@
 ---
-/** El primer proyecto protagoniza la sección; los demás lo acompañan en una fila. */
-import FeaturedProject from '@/components/sections/FeaturedProject.astro';
-import Badge from '@/components/ui/Badge.astro';
+/** Los tres proyectos más recientes: el primero en una tarjeta ancha y los demás en una fila. */
+import ProjectCard from '@/components/sections/ProjectCard.astro';
 import Button from '@/components/ui/Button.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Section from '@/components/ui/Section.astro';
-import DotArt from '@/components/ui/DotArt.astro';
-import PhotoImage from '@/components/ui/PhotoImage.astro';
 import { getAreas, getFeaturedProjects } from '@/lib/data';
 import { ArrowRight } from 'lucide-react';
 
 const [projects, areas] = await Promise.all([getFeaturedProjects(), getAreas()]);
 const areaTitle = new Map(areas.map((area) => [area.slug, area.title]));
-const [main, ...others] = projects;
 ---
 
 <Section id="proyectos" title="Proyectos destacados">
@@ -20,53 +16,16 @@ const [main, ...others] = projects;
     Ver todos los proyectos <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
   </Button>
   {
-    main ? (
-      <>
-        <div data-reveal="rise"><FeaturedProject project={main} areaTitle={areaTitle.get(main.area) ?? ''} /></div>
-        {others.length > 0 && (
-          <ul data-reveal-items="rise" class="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-2">
-            {others.map((project) => (
-              <li>
-                <article class="card relative grid items-center gap-x-6 gap-y-4 sm:grid-cols-[1.15fr_1fr] md:grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
-                  <div class="overflow-hidden rounded-lg border border-border-control/60" style={{ viewTransitionName: `proyecto-${project.slug}` }}>
-                    {project.images[0] ? <PhotoImage photo={project.images[0]} alt="" width={720} height={450} fit="cover" layout="constrained" sizes="(min-width: 1024px) 320px, 100vw" format="webp" class="aspect-[16/10] object-cover w-full" /> : <DotArt id={project.slug} figure={project.area} area={project.area} class="aspect-[16/10] w-full" />}
-                  </div>
-                  <div>
-                    <Badge area={project.area}>{areaTitle.get(project.area)}</Badge>
-                    <h3 class="type-h3 mt-3"><a href={`/proyectos/${project.slug}`} class="link">{project.title}</a></h3>
-                    <p class="mt-2 text-sm">{project.summary}</p>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
-        )}
-      </>
+    projects.length > 0 ? (
+      <ul data-reveal-items="rise" class="grid gap-6 md:grid-cols-2">
+        {projects.map((project, index) => (
+          <li class:list={[(index === 0 || projects.length === 2) && 'md:col-span-2']}>
+            <ProjectCard project={project} areaTitle={areaTitle.get(project.area) ?? ''} wide={index === 0 || projects.length === 2} />
+          </li>
+        ))}
+      </ul>
     ) : (
       <EmptyState title="Pronto publicaremos los primeros proyectos" />
     )
   }
 </Section>
-
-<style>
-  .link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .link:focus-visible {
-    outline: none;
-  }
-  .card:has(.link:focus-visible) {
-    outline: var(--focus-width) solid var(--color-link);
-    outline-offset: 0.5rem;
-    border-radius: var(--radius-lg);
-  }
-  @media (hover: hover) {
-    .card:hover .link {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 0.2em;
-    }
-  }
-</style>

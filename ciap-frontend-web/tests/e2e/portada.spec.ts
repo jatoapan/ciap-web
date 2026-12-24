@@ -125,7 +125,7 @@ test('movimiento: los puntos cambian de figura, las secciones entran y las cifra
   await expect(board).toHaveAttribute('data-current', '0');
 
   // Un enlace que aún no ha entrado se ve en cuanto recibe el foco.
-  const link = page.locator('#proyectos .link').last();
+  const link = page.locator('#proyectos .card-link').last();
   await expect(page.locator('#proyectos .por-entrar').last()).toBeAttached();
   await link.focus();
   await expect(page.locator('.por-entrar').filter({ has: link })).toHaveCount(0);
