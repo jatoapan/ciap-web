@@ -1,0 +1,33 @@
+---
+/** Primer proyecto del catálogo, a todo el ancho. El asistente lleva una demostración que se puede usar. */
+import Badge from '@/components/ui/Badge.astro';
+import { areaShort } from '@/lib/labels';
+import type { Project } from '@/types/domain';
+import { Image } from 'astro:assets';
+import { ArrowRight } from 'lucide-react';
+import AssistantDemo from './AssistantDemo.astro';
+
+interface Props {
+  project: Project;
+  areaTitle: string;
+}
+
+const { project, areaTitle } = Astro.props;
+---
+
+<article class="grid items-center gap-x-12 gap-y-8 lg:grid-cols-[1.75fr_1fr]">
+  <div class="brand-frame lit overflow-hidden" style={{ viewTransitionName: `proyecto-${project.slug}` }}>
+    {project.slug === 'asistente-del-campus' ? (
+      <AssistantDemo />
+    ) : (
+      <Image src={project.image.src} alt="" width={1500} height={938} fit="cover" layout="constrained" sizes="(min-width: 1024px) 760px, 100vw" format="webp" loading="eager" class="w-full" />
+    )}
+  </div>
+  <div>
+    <p class="flex flex-wrap gap-2"><Badge area={project.area}>{areaTitle}</Badge>{project.alsoIn?.map((area) => <Badge area={area}>{areaShort[area]}</Badge>)}</p>
+    <h3 class="type-h2 mt-4"><a href={`/proyectos/${project.slug}`} class="decoration-2 underline-offset-4 hover:underline">{project.title}&nbsp;<ArrowRight size={28} strokeWidth={1.5} className="inline text-link" aria-hidden="true" /></a></h3>
+    <p class="mt-4 text-lead">{project.summary}</p>
+    <p class="mt-4 text-text-muted">{project.problem}</p>
+    <p class="mt-4 text-sm">{project.technologies.join(', ')}</p>
+  </div>
+</article>

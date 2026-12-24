@@ -1,0 +1,193 @@
+---
+/** Demostración del asistente: preguntas de ejemplo con respuestas fijas y su ruta en el mapa. */
+import { SendHorizontal } from 'lucide-react';
+
+const demo = [
+  { ask: '¿Cómo llego a la biblioteca?', answer: 'Está a 6 minutos a pie. Marqué la ruta en el mapa.', route: 'M210 700V300H430V120', end: [430, 120] },
+  { ask: '¿Qué laboratorio está libre?', answer: 'El laboratorio de ejemplo 2, hasta las 16:00. Te llevo por aquí.', route: 'M210 700V520H430V440', end: [430, 440] },
+  { ask: '¿Dónde puedo comer cerca?', answer: 'Hay un comedor de ejemplo a 3 minutos, al otro lado de la vía.', route: 'M210 700V300H90V262', end: [90, 262] },
+] as const;
+const blocks = [[30, 60, 140, 90], [30, 180, 140, 80], [250, 50, 140, 100], [250, 180, 120, 80], [30, 340, 140, 150], [250, 340, 145, 140], [480, 340, 130, 110], [40, 580, 120, 100]] as const;
+const first = demo[0];
+---
+
+<ciap-demo class="demo grid sm:grid-cols-[1.25fr_1fr]">
+  <svg viewBox="0 -12 650 812" preserveAspectRatio="xMidYMin slice" class="map" aria-hidden="true">
+    <path d="M-400 -40H1050V820H-400z" class="land" />
+    <path d="M-400 600C-100 480 160 500 200 560S200 660 420 620 640 520 1050 540V820H-400z" class="park" />
+    <ellipse cx="540" cy="170" rx="100" ry="70" class="water" />
+    <path d="M-400 300H1050M210-10V810M430-10V460L660 640M-400 520H430" class="roads" />
+    {blocks.map(([x, y, width, height]) => <rect x={x} y={y} width={width} height={height} rx="8" class="block" />)}
+    <mask id="ruta" maskUnits="userSpaceOnUse" x="0" y="0" width="650" height="800">
+      <path data-mask d={first.route} pathLength="1" class="reveal" />
+    </mask>
+    <path data-route d={first.route} class="route" mask="url(#ruta)" />
+    <circle cx="210" cy="700" r="15" class="start" />
+    <g data-pin transform={`translate(${first.end[0]} ${first.end[1]})`}>
+      <path d="M0 0c-26-32-34-44-34-62a34 34 0 0 1 68 0c0 18-8 30-34 62z" class="pin" /><circle cy="-62" r="12" fill="#fff" />
+    </g>
+  </svg>
+  <div class="chat flex flex-col gap-3 p-4 sm:p-5">
+    <p class="font-semibold">Pregunta sobre el campus</p>
+    <div data-log role="log" aria-label="Conversación de ejemplo" class="log flex flex-col gap-2.5">
+      <p class="bubble me">{first.ask}</p>
+      <p class="bubble">{first.answer}</p>
+    </div>
+    <div data-requires-js class="relative z-1 mt-auto grid gap-2" role="group" aria-label="Preguntas de ejemplo">
+      {
+        demo.map(({ ask, answer, route, end }) => (
+          <button type="button" data-ask={ask} data-answer={answer} data-path={route} data-end={end.join(' ')} class="ask transition-control flex min-h-target items-center justify-between gap-2 rounded-md px-3 text-left text-sm font-medium active:scale-[0.98]">
+            {ask} <SendHorizontal size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</ciap-demo>
+
+<style>
+  /* La pantalla del proyecto es clara, como la aplicación que representa. */
+  .demo {
+    height: 100%;
+    background: #fff;
+    color: #1e293b;
+  }
+  .map {
+    width: 100%;
+    height: 100%;
+    min-height: 15rem;
+    max-height: 22rem;
+  }
+  .land {
+    fill: #eef1e6;
+  }
+  .park {
+    fill: #cfe6c5;
+  }
+  .water {
+    fill: #bcdcf2;
+  }
+  .block {
+    fill: #d9dfe9;
+  }
+  .roads {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 30;
+  }
+  .route {
+    fill: none;
+    stroke: var(--color-action);
+    stroke-width: 11;
+    stroke-dasharray: 4 19;
+    stroke-linecap: round;
+  }
+  .reveal {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 40;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+  .start {
+    fill: var(--color-action);
+    stroke: #fff;
+    stroke-width: 6;
+  }
+  .pin {
+    fill: var(--color-area-magenta);
+  }
+  .log {
+    min-height: 11rem;
+  }
+  .demo :global(.bubble) {
+    width: fit-content;
+    max-width: 92%;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-lg);
+    background: #eef2f8;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+  .demo :global(.me) {
+    margin-left: auto;
+    background: var(--color-action);
+    color: #fff;
+  }
+  .demo :global(.writing) {
+    color: #475569;
+  }
+  .ask {
+    border: 1px solid #64748b;
+    color: #1e293b;
+  }
+  .ask:focus-visible {
+    outline-color: #0053b3;
+  }
+  @media (hover: hover) {
+    .ask:hover {
+      border-color: var(--color-action);
+      background: #e8f1ff;
+    }
+  }
+  @media (min-width: 40rem) {
+    .demo {
+      min-height: 30rem;
+    }
+    .map {
+      max-height: none;
+    }
+  }
+</style>
+
+<script>
+  class CiapDemo extends HTMLElement {
+    #turn = 0;
+
+    connectedCallback() {
+      const log = this.querySelector<HTMLElement>('[data-log]');
+      const mask = this.querySelector<SVGPathElement>('[data-mask]');
+      const route = this.querySelector<SVGPathElement>('[data-route]');
+      const pin = this.querySelector<SVGGElement>('[data-pin]');
+      if (!log || !mask || !route || !pin) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const say = (text: string, kind: string) => {
+        const bubble = document.createElement('p');
+        bubble.className = `bubble ${kind}`;
+        bubble.textContent = text;
+        log.append(bubble);
+        if (!reduced.matches)
+          bubble.animate([{ opacity: 0, transform: 'translateY(8px)' }, {}], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+        return bubble;
+      };
+      const trace = (path: string, end: string) => {
+        mask.setAttribute('d', path);
+        route.setAttribute('d', path);
+        pin.setAttribute('transform', `translate(${end})`);
+        if (reduced.matches) return;
+        for (const { animation } of [mask, pin].flatMap((node) => node.getAnimations().map((animation) => ({ animation })))) animation.cancel();
+        mask.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1100, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' });
+        pin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 850, fill: 'backwards' });
+      };
+      this.addEventListener('click', async ({ target }) => {
+        const button = (target as Element).closest<HTMLElement>('[data-ask]');
+        if (!button) return;
+        const { ask = '', answer = '', path = '', end = '' } = button.dataset;
+        // Otra pregunta antes de la respuesta sustituye a la anterior.
+        const turn = (this.#turn += 1);
+        log.replaceChildren();
+        say(ask, 'me');
+        if (!reduced.matches) {
+          const writing = say('Escribiendo…', 'writing');
+          writing.setAttribute('aria-hidden', 'true');
+          await new Promise((done) => setTimeout(done, 650));
+          if (turn !== this.#turn) return;
+          writing.remove();
+        }
+        say(answer, '');
+        trace(path, end);
+      });
+    }
+  }
+  customElements.define('ciap-demo', CiapDemo);
+</script>
