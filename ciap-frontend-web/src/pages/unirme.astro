@@ -1,0 +1,111 @@
+---
+import Lightbox from '@/components/interactive/Lightbox';
+import PhotoLink from '@/components/sections/PhotoLink.astro';
+import CallToAction from '@/components/sections/CallToAction.astro';
+import IconCard from '@/components/sections/IconCard.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAreas, getClubPhotos, getRecruitment, getSiteSettings } from '@/lib/data';
+import { topicList } from '@/lib/labels';
+import { formatEventDate } from '@/lib/data/schedule';
+import { toViewer } from '@/lib/viewer';
+import { Image } from 'astro:assets';
+import { ArrowUpRight, Award, CalendarDays, FolderGit2, GraduationCap, Lightbulb, Presentation, Target, Users } from 'lucide-react';
+
+const [recruitment, site, photos, areas] = await Promise.all([getRecruitment(), getSiteSettings(), getClubPhotos(), getAreas()]);
+const [, friends] = photos;
+const opens = formatEventDate(recruitment.opensAt);
+const closes = formatEventDate(recruitment.closesAt);
+const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+---
+
+<BaseLayout title="Convocatoria" description="Requisitos, actividades y estado de la convocatoria para ingresar a CIAP.">
+  <PageHeader figure="unirme" title="Tu curiosidad tiene lugar aquí" description="Pedimos compromiso y trabajo en equipo. A cambio, aprendes haciendo y construyes proyectos propios.">
+    <p slot="badge">
+        <span data-convocatoria-es="abierta"><span class="pill"><span class="size-2.5 rounded-full bg-success" aria-hidden="true"></span>Convocatoria abierta, periodo {recruitment.period}</span></span>
+        <span class="pill" data-convocatoria-es="pronto">La convocatoria abre el {opens.full}</span>
+        <span class="pill" data-convocatoria-es="sin-fecha">Convocatoria cerrada</span>
+    </p>
+      <div data-convocatoria-es="abierta" class="mt-8">
+        {
+          recruitment.formUrl ? (
+            <Button href={recruitment.formUrl} class="lit">Postular en Google Forms <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
+          ) : (
+            <Button href={mail('Quiero unirme a CIAP')} class="lit">Postular por correo</Button>
+          )
+        }
+        <p class="mt-3 text-sm text-text-muted">Recibimos postulaciones hasta el {closes.full}.</p>
+      </div>
+      <div data-convocatoria-es="cerrada" class="mt-8">
+        <div class="flex flex-wrap gap-3">
+          <Button href={mail('Avísenme de la próxima convocatoria')} class="lit">Pedir que me avisen</Button>
+          <Button href="/eventos" variant="secondary">Ver próximos eventos</Button>
+        </div>
+        <p class="mt-3 text-sm text-text-muted">Los eventos están abiertos a cualquier persona, haya o no convocatoria.</p>
+      </div>
+  </PageHeader>
+
+  <section aria-labelledby="requisitos" class="border-y border-border bg-surface-1">
+    <Container class="py-section">
+      <h2 id="requisitos" class="type-h2">Requisitos para ingresar</h2>
+      <ul data-reveal-items="rise" class="requirements mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <IconCard color="software" title="Estudiar en ESPOL" text="De cualquier carrera y semestre."><GraduationCap size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          <IconCard color="ia" title="Ganas de aprender" text="No hace falta experiencia previa."><Target size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          <IconCard color="agentes" title="Disponibilidad" text="Para talleres, reuniones y proyectos."><CalendarDays size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          <IconCard color="cloud" title="Iniciativa" text="Para proponer ideas y trabajar en equipo."><Lightbulb size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+      </ul>
+    </Container>
+  </section>
+
+  <Container class="py-section">
+    <section aria-labelledby="actividades">
+      <h2 id="actividades" class="type-h2">Qué te llevas del club</h2>
+      <div class="mt-9 grid gap-4 lg:grid-cols-[1fr_1.35fr]">
+        {friends && (
+          <figure data-reveal="open" class="relative min-h-72 overflow-hidden rounded-lg">
+            <PhotoLink photo={friends} album="companeros" class="absolute inset-0">
+              <Image src={friends.src} alt={friends.alt} layout="full-width" sizes="(min-width: 1024px) 520px, 100vw" format="webp" class="absolute inset-0 size-full object-cover" />
+            </PhotoLink>
+            {friends.generated && <figcaption class="absolute bottom-3 left-3 rounded-sm bg-bg/85 px-2 py-1 text-sm">Escena ilustrativa, generada con IA</figcaption>}
+          </figure>
+        )}
+        <ul data-reveal-items="rise" class="grid gap-4 sm:grid-cols-2">
+          <IconCard tile color="agentes" title="Talleres" text="Aplicas en el momento lo que aprendes, con la guía de otros miembros."><Presentation size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          <IconCard tile color="software" title="Proyectos" text="Trabajo propio que puedes mostrar y explicar en una entrevista."><FolderGit2 size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          <IconCard tile color="datos" title="Red de contactos" text="Conoces a docentes, profesionales y estudiantes de otras carreras."><Users size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+          <IconCard tile color="investigacion" title="Hackathones" text="Practicas trabajar en equipo, decidir rápido y presentar tus ideas."><Award size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+        </ul>
+      </div>
+    </section>
+    <section aria-labelledby="elige-area" class="mt-section">
+      <h2 id="elige-area" class="type-h2">En qué áreas puedes participar</h2>
+      <p class="mt-3 max-w-[52ch] text-lead">No tienes que elegir solo una: un proyecto puede combinar varias.</p>
+      <ul data-reveal-items="rise" class="mt-8 grid gap-x-10 md:grid-cols-2">
+        {areas.map(({ slug, title, topics }) => (
+          <li data-area={slug} class="flex gap-4 border-t border-border-control py-5">
+            <span aria-hidden="true" class="dot mt-2 size-3 shrink-0 rounded-full"></span>
+            <div><h3 class="text-lead font-semibold text-text-strong">{title}</h3><p class="mt-1">{topicList(topics)}</p></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <div class="mt-12">
+      <CallToAction figure="ponente" title="¿No eres estudiante?" text="También puedes colaborar con el club en proyectos, eventos o investigación." href="/contacto#sumarse" action="Ver cómo colaboramos" />
+    </div>
+    {friends && <Lightbox client:idle albums={[await toViewer('companeros', 'Vida en el club', [friends])]} />}
+  </Container>
+</BaseLayout>
+
+<style>
+  .dot {
+    background: var(--area-ink);
+  }
+  @media (min-width: 64rem) {
+    .requirements > :global(li + li) {
+      padding-left: 2rem;
+      border-left: 1px solid var(--color-border-control);
+    }
+  }
+</style>

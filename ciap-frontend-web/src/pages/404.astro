@@ -1,0 +1,11 @@
+---
+import PageHeader from '@/components/sections/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Página no encontrada" description="La página que buscas no existe." noindex>
+  <PageHeader figure="perdido" title="No encontramos esa página" description="Puede que el enlace haya cambiado. Revisa la dirección o vuelve al inicio.">
+    <Button href="/" class="mt-8">Volver al inicio</Button>
+  </PageHeader>
+</BaseLayout>

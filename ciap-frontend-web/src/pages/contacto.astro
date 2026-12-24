@@ -1,0 +1,164 @@
+---
+import mapa from '@/assets/mapa-campus.svg?url';
+import CallToAction from '@/components/sections/CallToAction.astro';
+import IconCard from '@/components/sections/IconCard.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSiteSettings } from '@/lib/data';
+import { ArrowUpRight, Blocks, CalendarDays, FlaskConical, Handshake, Mail, MapPin, Share2 } from 'lucide-react';
+
+const site = await getSiteSettings();
+const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+/** Posición en % sobre el mapa; las calcula `scripts/campus-map.mjs`. */
+const places = [
+  { name: 'CIAP, edificio 11D', left: 59.5, top: 48.5, main: true },
+  { name: 'FIEC, edificio 11A', left: 35.6, top: 34.2 },
+  { name: 'Biblioteca Central', left: 58.1, top: 81.6 },
+  { name: 'Rectorado', left: 82.1, top: 89.4 },
+];
+---
+
+<BaseLayout title="Contacto" description="Correo, ubicación y formas de colaborar con CIAP en ESPOL, Guayaquil.">
+  <div class="scene relative overflow-clip border-b border-border">
+    <Container class="relative z-1 flex flex-col justify-center py-12 lg:min-h-[inherit]">
+      <div class="lg:max-w-[27rem]">
+        <h1 class="type-display">Hablemos</h1>
+        <p class="mt-4 text-lead">Cuéntanos tu idea, tu duda o tu propuesta.</p>
+        <dl class="mt-8 grid gap-5">
+          <div class="flex gap-4">
+            <dt><Mail size={24} strokeWidth={1.5} aria-hidden="true" /><span class="sr-only">Correo</span></dt>
+            <dd><a href={`mailto:${site.email}`} class="text-lead font-semibold text-text-strong underline decoration-1 underline-offset-4 hover:decoration-2">{site.email}</a></dd>
+          </div>
+          <div class="flex gap-4">
+            <dt><MapPin size={24} strokeWidth={1.5} aria-hidden="true" /><span class="sr-only">Ubicación</span></dt>
+            <dd>{site.address.map((line) => <span class="block">{line}</span>)}</dd>
+          </div>
+          {site.social.length > 0 && (
+            <div class="flex gap-4">
+              <dt><Share2 size={24} strokeWidth={1.5} aria-hidden="true" /><span class="sr-only">Redes</span></dt>
+              <dd class="flex flex-wrap gap-x-4">{site.social.map((link) => <a href={link.href} class="text-link underline underline-offset-4">{link.label}</a>)}</dd>
+            </div>
+          )}
+        </dl>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href={`mailto:${site.email}`} class="lit">Escribir al club</Button>
+          <Button href="https://www.google.com/maps/search/?api=1&query=-2.14542%2C-79.96603" variant="secondary">
+            Abrir en Google Maps <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+    </Container>
+    <div class="map" role="img" aria-label="Mapa del campus: el edificio 11D está al norte de la Biblioteca Central y al este del edificio principal de la FIEC.">
+      <img src={mapa} alt="" width="1200" height="926" class="h-auto w-full" />
+      {places.map(({ name, left, top, main }) => (
+        <span class:list={['place', main ? 'main' : 'max-sm:hidden']} style={`left: ${left}%; top: ${top}%`}>{name}</span>
+      ))}
+    </div>
+    <p class="credit text-sm">
+      Mapa: © <a href="https://www.openstreetmap.org/copyright" class="underline underline-offset-4 hover:text-text-strong">colaboradores de OpenStreetMap</a>
+    </p>
+  </div>
+
+  <Container class="py-section">
+    <section id="sumarse" aria-labelledby="titulo-sumarse" class="scroll-mt-28">
+      <h2 id="titulo-sumarse" class="type-h2">Cómo colaboramos</h2>
+      <p class="mt-3 max-w-[56ch] text-lead">Con empresas, docentes, clubes, profesionales y cualquier persona con una idea. Estos son algunos caminos, y hay espacio para otros.</p>
+      <ul data-reveal-items="rise" class="mt-9 grid gap-4 sm:grid-cols-2">
+        <IconCard tile color="software" title="Proyectos" text="Un reto real, un equipo que lo trabaja y un resultado que se puede mostrar."><Blocks size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+        <IconCard tile color="agentes" title="Eventos" text="Talleres, charlas, conferencias y hackathones organizados en conjunto."><CalendarDays size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+        <IconCard tile color="datos" title="Investigación" text="Experimentos y publicaciones sobre un tema de interés común."><FlaskConical size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+        <IconCard tile color="ia" title="Experiencia y recursos" text="Mentorías, herramientas, espacios o patrocinio para llevar una idea más lejos."><Handshake size={28} strokeWidth={1.5} aria-hidden="true" /></IconCard>
+      </ul>
+    </section>
+    <div class="mt-12">
+      <CallToAction figure="alianza" title="¿Tienes una colaboración en mente?" text="Cuéntanos la idea. Los aportes, los tiempos y los créditos se acuerdan en conjunto." href={mail('Propuesta de colaboración')} action="Escribir al club" />
+    </div>
+  </Container>
+</BaseLayout>
+
+<style>
+  .scene {
+    margin-top: calc(var(--header-height) * -1);
+    padding-top: var(--header-height);
+    background: var(--color-surface-1);
+  }
+  .map {
+    position: relative;
+  }
+  .credit {
+    padding: 0.5rem var(--spacing-gutter);
+  }
+  .place {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  .place.main {
+    transform: translate(-50%, calc(-100% - 1.75rem));
+    padding: 0.375rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-size: var(--text-h3);
+    font-weight: 700;
+  }
+  .place.main::before,
+  .place.main::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 1.75rem);
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -0.625rem;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--color-action);
+  }
+  .place.main::before {
+    border: 2px solid var(--color-link);
+    background: none;
+  }
+  /* En pantallas anchas el mapa llena la franja y el edificio queda a la derecha del texto. */
+  @media (min-width: 64rem) {
+    .scene {
+      min-height: clamp(40rem, 52vw, 62rem);
+    }
+    .map {
+      position: absolute;
+      left: 35%;
+      top: 0;
+      width: 75%;
+      mask-image: linear-gradient(90deg, transparent, #000 22%);
+    }
+    .credit {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      bottom: 0;
+      padding: 0.25rem 0.75rem;
+      background: var(--color-bg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .place.main::before {
+      animation: ping 1.6s var(--ease-out) 600ms 3 both;
+    }
+  }
+  @keyframes ping {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(4.5);
+      opacity: 0;
+    }
+  }
+</style>
