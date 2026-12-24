@@ -97,28 +97,9 @@ const pathname = Astro.locals.navPath ?? Astro.url.pathname;
 </style>
 
 <style is:global>
-  /* La sección actual lleva fondo y un punto, además del color. */
-  .nav-item {
-    position: relative;
-  }
+  /* La sección actual lleva fondo, además del texto más claro. */
   .nav-item.is-active {
     background: rgb(255 255 255 / 0.1);
-  }
-  .nav-item.is-active::before {
-    content: '';
-    position: absolute;
-    left: 0.4375rem;
-    width: 0.3125rem;
-    height: 0.3125rem;
-    border-radius: 50%;
-    background: var(--color-link);
-  }
-  @media (max-width: 79.99rem) {
-    .nav-item.is-active::before {
-      left: 0.25rem;
-      width: 0.25rem;
-      height: 0.25rem;
-    }
   }
   @media (hover: hover) {
     .nav-item:hover {
