@@ -24,7 +24,7 @@ El editor está en `ciap-cms` y la guía para quien lo use, en [`ciap-cms/GUIA.m
 
 1. Crea un proyecto en [sanity.io/manage](https://www.sanity.io/manage) con un dataset público llamado `production`.
 2. Copia `ciap-cms/.env.example` como `ciap-cms/.env` y pon el identificador del proyecto.
-3. Abre el editor con `npm run dev:cms` y publica **Convocatoria**, **Portada** y **Nosotros**: la web las necesita.
+3. Abre el editor con `npm run dev:cms` y publica **Convocatoria** y **El club en cifras**: la web las necesita. **Textos de la web** es opcional.
 4. En `ciap-frontend-web/.env` pon `DATA_SOURCE=sanity` y el mismo identificador.
 
 Con `DATA_SOURCE=sanity` la web nunca muestra datos de ejemplo: si no puede leer el CMS, la compilación falla. Es un sitio estático, así que los cambios se ven al volver a compilar.

@@ -15,21 +15,24 @@ Lo que dice «(opcional)» se puede dejar vacío. Si falta algo obligatorio, el 
 
 | Quiero | Voy a |
 | :-- | :-- |
-| Anunciar un taller, una charla o un hackathon | **Eventos** → + |
-| Subir las fotos de un evento | **Álbumes de fotos** → +, y elegir el evento al final |
+| Anunciar un evento | **Eventos** → **Próximos** → + |
+| Subir las fotos de un evento que ya pasó | **Eventos** → **Pasados**, abrirlo y arrastrarlas a «Galería de fotos» |
 | Mostrar un proyecto | **Proyectos** → + |
 | Añadir a alguien, o marcarlo como graduado | **Personas** |
 | Cambiar la directiva | **Directivas** → +, con el periodo y los cargos |
 | Añadir el logo de un aliado | **Aliados** → + |
-| Abrir una convocatoria | **Convocatoria**: periodo, fecha en que abre y en que cierra |
-| Cambiar las cifras o las fotos de la portada | **Portada** |
-| Cambiar la misión, la visión o la historia | **Nosotros** |
+| Abrir una convocatoria | **Convocatoria**: periodo, inicio y cierre |
+| Actualizar los números del club | **El club en cifras** |
+| Cambiar una frase, el correo o las redes | **Textos de la web**, en la página que corresponda |
 
 ## Lo que la web hace sola
 
 - Pasa un evento a «Eventos pasados» cuando termina. No lo borres.
 - Muestra u oculta «Unirme al club» según las fechas de la convocatoria.
-- Pone en la portada los tres proyectos más recientes.
+- Arma la galería y «Vida en el club» con las fotos de los eventos.
+- Pone en la portada los tres proyectos más recientes, según su fecha.
+- Dibuja una figura de puntos donde falta una imagen.
+- Si borras un texto de **Textos de la web**, vuelve el original.
 - Muestra primero la directiva más reciente.
 - Recorta y aligera las fotos. Súbelas tal como salen de la cámara.
 
@@ -37,7 +40,8 @@ Lo que dice «(opcional)» se puede dejar vacío. Si falta algo obligatorio, el 
 
 - Para la directiva, crea primero a cada integrante en **Personas**.
 - Si cambias el nombre de un evento o de un proyecto, cambia también su dirección web, y los enlaces que ya compartiste dejan de funcionar.
+- En «Lugar» escribe «Zoom», no el enlace de la reunión: la página es pública.
 - Sube solo fotos y logos que el club tenga permiso de usar.
 - Si te equivocas, abre la ficha y recupera una versión anterior desde su historial.
 
-Las áreas del club, el correo, la dirección y las redes no están en el editor: cambian muy poco y los ajusta quien mantiene la web.
+Las siete áreas, el título de la portada, el menú y el mapa no están en el editor: cambian muy poco y los ajusta quien mantiene la web.
