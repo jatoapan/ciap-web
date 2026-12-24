@@ -1,0 +1,228 @@
+---
+/**
+ * Tira curva de álbumes. Es un contenedor con desplazamiento nativo: funciona con dedo,
+ * rueda, teclado y sin JavaScript. El script añade la curva, el arrastre y el título.
+ */
+import Container from '@/components/ui/Container.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import { albumCategories } from '@/lib/labels';
+import type { Album } from '@/types/domain';
+import { Image } from 'astro:assets';
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
+
+interface Props {
+  albums: Album[];
+  id: string;
+}
+
+const { albums, id } = Astro.props;
+const buttonClass = 'transition-control grid size-12 place-items-center rounded-full border border-border-control text-text-strong hover:bg-surface-2 active:scale-[0.97]';
+---
+
+<ciap-strip class="block overflow-x-clip">
+  <ul id={id} class="strip">
+    {
+      albums.map((album, index) => {
+        const cover = album.photos[0];
+        return (
+          <li id={album.slug} data-album-item data-title={album.title} data-meta={`${albumCategories[album.category]}, ${album.year}`} data-categoria={album.category} data-anio={album.year} class="item [&[hidden]]:hidden">
+            <a href={`#${album.slug}`} data-album={album.slug} draggable="false" class="block">
+              <span class="mb-3 flex justify-between gap-4 text-sm"><span class="font-semibold text-text-strong">{album.title}</span><span>{album.year}</span></span>
+              <span class="picture relative block overflow-hidden rounded-lg">
+                {cover && <Image src={cover.src} alt="" layout="full-width" sizes="(min-width: 1024px) 40vw, 80vw" format="webp" loading={index < 3 ? 'eager' : 'lazy'} draggable="false" class="absolute inset-0 size-full object-cover" />}
+                <span class="count absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold text-text-strong">
+                  {album.photos.length} fotos <Expand size={16} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+    <li data-filter-empty hidden={albums.length > 0} class="mx-auto w-full max-w-reading [&[hidden]]:hidden">
+      <EmptyState title="No hay álbumes con esos filtros" description="Prueba con otro tipo o con otro año." />
+    </li>
+  </ul>
+  <div data-caption data-requires-js>
+  <Container class="flex items-end justify-between gap-6 pt-4">
+    <div aria-hidden="true" class="min-w-0">
+      <p data-name class="name type-display text-text-strong"></p>
+      <p data-detail class="mt-2 text-lead"></p>
+    </div>
+    <div class="flex shrink-0 gap-2">
+      <button type="button" data-step="-1" aria-label="Álbum anterior" class={buttonClass}><ChevronLeft size={24} strokeWidth={1.5} aria-hidden="true" /></button>
+      <button type="button" data-step="1" aria-label="Álbum siguiente" class={buttonClass}><ChevronRight size={24} strokeWidth={1.5} aria-hidden="true" /></button>
+    </div>
+  </Container>
+  </div>
+</ciap-strip>
+
+<style>
+  .strip {
+    --item: clamp(16rem, 36vw, 44rem);
+    display: flex;
+    gap: clamp(0.75rem, 1.5vw, 1.5rem);
+    overflow-x: auto;
+    padding: 2rem calc(50% - var(--item) / 2);
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .strip:has([data-filter-empty]:not([hidden])) {
+    padding-inline: var(--spacing-gutter);
+  }
+  .item {
+    flex: 0 0 var(--item);
+    scroll-snap-align: center;
+  }
+  .picture {
+    aspect-ratio: 4/3;
+    background: var(--color-surface-2);
+  }
+  .count {
+    background: rgb(6 10 22 / 0.88);
+  }
+  .name {
+    min-height: 1.04em;
+    text-wrap: balance;
+  }
+  .dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+  @media (max-width: 40rem) {
+    .strip {
+      --item: 78vw;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.js) .strip:not(.dragging) {
+      cursor: grab;
+    }
+  }
+</style>
+
+<script>
+  const LETTERS = 'ABCDEFGHIKLMNOPRSTUVXYZ0123456789';
+
+  class CiapStrip extends HTMLElement {
+    #events = new AbortController();
+
+    connectedCallback() {
+      const strip = this.querySelector<HTMLElement>('.strip');
+      const name = this.querySelector<HTMLElement>('[data-name]');
+      const detail = this.querySelector<HTMLElement>('[data-detail]');
+      const caption = this.querySelector<HTMLElement>('[data-caption]');
+      if (!strip || !name || !detail || !caption) return;
+      const { signal } = this.#events;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const visible = () => [...strip.querySelectorAll<HTMLElement>('[data-album-item]:not([hidden])')];
+      const middle = (item: HTMLElement) => item.offsetLeft + item.offsetWidth / 2 - strip.clientWidth / 2;
+      let current: HTMLElement | undefined;
+      let frame = 0;
+      let scramble = 0;
+
+      /** El título se descifra letra a letra al cambiar de álbum. */
+      const write = (text: string, animated: boolean) => {
+        clearInterval(scramble);
+        name.textContent = text;
+        if (!animated || reduced.matches) return;
+        let solved = 0;
+        scramble = window.setInterval(() => {
+          solved += 1.5;
+          name.textContent = [...text]
+            .map((letter, i) => (i < solved || letter === ' ' ? letter : LETTERS[Math.floor(Math.random() * LETTERS.length)]))
+            .join('');
+          if (solved >= text.length) clearInterval(scramble);
+        }, 32);
+      };
+      const update = () => {
+        frame = 0;
+        const items = visible();
+        // En el teléfono casi no gira, para que asomen los álbumes vecinos.
+        const narrow = strip.clientWidth < 640;
+        caption.hidden = items.length === 0;
+        let nearest: HTMLElement | undefined;
+        for (const item of items) {
+          const offset = (middle(item) - strip.scrollLeft) / item.offsetWidth;
+          if (!nearest || Math.abs(offset) < Math.abs((middle(nearest) - strip.scrollLeft) / nearest.offsetWidth)) nearest = item;
+          const turn = Math.max(-1.6, Math.min(1.6, offset));
+          // Las piezas de los lados giran hacia quien mira, como en una pantalla curva.
+          // Gira el enlace y no la pieza: si no, el punto de anclaje se movería con ella.
+          const face = item.firstElementChild as HTMLElement;
+          face.style.transform = reduced.matches ? '' : `perspective(75rem) rotateY(${-turn * (narrow ? 6 : 24)}deg) scale(${1 - Math.abs(turn) * (narrow ? 0.01 : 0.07)})`;
+        }
+        if (!nearest || nearest === current) return;
+        write(nearest.dataset['title'] ?? '', Boolean(current));
+        detail.textContent = nearest.dataset['meta'] ?? '';
+        current = nearest;
+      };
+      const request = () => (frame ||= requestAnimationFrame(update));
+      const go = (item: HTMLElement | undefined, smooth: boolean) => {
+        if (item) strip.scrollTo({ left: middle(item), behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
+        request();
+      };
+      // Empieza en el segundo para que se vean álbumes a ambos lados.
+      const settle = () => {
+        const items = visible();
+        go(items[Math.min(1, items.length - 1)], false);
+      };
+
+      strip.addEventListener('scroll', request, { signal, passive: true });
+      addEventListener('resize', () => go(current, false), { signal });
+      // Con el teclado, el álbum que recibe el foco pasa al centro.
+      strip.addEventListener('focusin', ({ target }) => {
+        const link = target as HTMLElement;
+        if (link.matches(':focus-visible')) go(link.closest<HTMLElement>('[data-album-item]') ?? undefined, false);
+      }, { signal });
+      document.addEventListener('change', ({ target }) => (target as Element).closest('ciap-filter') && settle(), { signal });
+      this.addEventListener('click', ({ target }) => {
+        const step = (target as Element).closest<HTMLElement>('[data-step]')?.dataset['step'];
+        if (!step) return;
+        const items = visible();
+        const next = (items.indexOf(current as HTMLElement) + Number(step) + items.length) % items.length;
+        go(items[next], true);
+      }, { signal });
+
+      let drag: { x: number; left: number; moved: boolean } | undefined;
+      strip.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        drag = { x: event.clientX, left: strip.scrollLeft, moved: false };
+      }, { signal });
+      addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        const distance = event.clientX - drag.x;
+        if (!drag.moved && Math.abs(distance) < 6) return;
+        drag.moved = true;
+        strip.classList.add('dragging');
+        strip.scrollLeft = drag.left - distance * 1.2;
+      }, { signal });
+      const release = () => {
+        const moved = drag?.moved;
+        drag = undefined;
+        if (!moved) return;
+        // El clic que cierra un arrastre no abre el álbum.
+        const block = (event: Event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        };
+        strip.addEventListener('click', block, { capture: true, once: true });
+        setTimeout(() => {
+          strip.removeEventListener('click', block, { capture: true });
+        });
+        go(current, true);
+        setTimeout(() => strip.classList.remove('dragging'), reduced.matches ? 0 : 450);
+      };
+      addEventListener('pointerup', release, { signal });
+      addEventListener('pointercancel', release, { signal });
+      settle();
+      update();
+    }
+
+    disconnectedCallback() {
+      this.#events.abort();
+    }
+  }
+  customElements.define('ciap-strip', CiapStrip);
+</script>
