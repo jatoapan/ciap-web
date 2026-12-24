@@ -8,7 +8,7 @@ import JoinButton from '@/components/sections/JoinButton.astro';
 import { currentState, isGroup, mainNav } from '@/lib/navigation';
 import { Menu, X } from 'lucide-react';
 
-const { pathname } = Astro.url;
+const pathname = Astro.locals.navPath ?? Astro.url.pathname;
 const linkClass =
   'transition-control flex min-h-13 items-center rounded-md px-3 text-h3 font-semibold text-text-strong hover:bg-bg hover:text-text-strong aria-[current]:text-link';
 ---

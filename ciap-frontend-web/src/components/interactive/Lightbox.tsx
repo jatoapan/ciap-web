@@ -11,7 +11,7 @@ export interface LightboxAlbum {
 }
 
 const buttonClass =
-  'transition-control grid size-12 place-items-center rounded-md border border-border-control bg-surface-2 text-text-strong hover:bg-bg active:scale-[0.97]';
+  'transition-control grid size-12 place-items-center rounded-full border border-border-control bg-surface-2 text-text-strong hover:bg-bg active:scale-[0.97]';
 
 /** Distancia (px) o velocidad (px/ms) a partir de la cual un gesto cambia de foto. */
 const SWIPE_DISTANCE = 60;

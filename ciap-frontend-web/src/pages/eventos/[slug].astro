@@ -28,6 +28,7 @@ const hasAlbum = event.photos.length > 0;
 const span = formatEventSpan(event);
 const category = eventCategories[event.category];
 const upcoming = isUpcoming(event, new Date());
+if (!upcoming) Astro.locals.navPath = `/eventos/pasados/${event.slug}`;
 const all = await getEvents();
 const now = new Date();
 const others = (upcoming ? upcomingEvents(all, now) : pastEvents(all, now)).filter((item) => item.slug !== event.slug).slice(0, 3);
@@ -70,7 +71,9 @@ const others = (upcoming ? upcomingEvents(all, now) : pastEvents(all, now)).filt
             {event.isMock && <figcaption class="mt-2 text-sm text-text-muted">{cover.generated ? 'Escena ilustrativa, generada con IA.' : 'Foto ilustrativa.'}</figcaption>}
           </figure>
         ) : (
-          <DotArt id={event.slug} figure={category.figure} area={category.area} class="aspect-[16/10] w-full rounded-lg" />
+          <div class="brand-frame lit overflow-hidden">
+            <DotArt id={event.slug} figure={category.figure} area={category.area} class="aspect-[16/10] w-full" />
+          </div>
         )
       }
     </div>

@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { group } = Astro.props;
-const { pathname } = Astro.url;
+const pathname = Astro.locals.navPath ?? Astro.url.pathname;
 const active = isGroupCurrent(group, pathname);
 ---
 

@@ -6,7 +6,7 @@ import { currentState, isGroup, mainNav } from '@/lib/navigation';
 import MobileMenu from './MobileMenu.astro';
 import NavDropdown from './NavDropdown.astro';
 
-const { pathname } = Astro.url;
+const pathname = Astro.locals.navPath ?? Astro.url.pathname;
 ---
 
 {/* Con mucho zoom o en horizontal, una cabecera fija taparía el contenido. */}

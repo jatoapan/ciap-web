@@ -1,9 +1,9 @@
 ---
 import Lightbox from '@/components/interactive/Lightbox';
 import ArchiveRow from '@/components/sections/ArchiveRow.astro';
+import CallToAction from '@/components/sections/CallToAction.astro';
 import PageHeader from '@/components/sections/PageHeader.astro';
 import SceneNote from '@/components/sections/SceneNote.astro';
-import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import Filter from '@/components/ui/Filter.astro';
@@ -11,7 +11,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getEvents, getTexts } from '@/lib/data';
 import { formatEventDate, pastEvents } from '@/lib/data/schedule';
 import { eventPhotos, toViewer } from '@/lib/viewer';
-import { ArrowRight } from 'lucide-react';
 
 const [events, { past: texts }] = await Promise.all([getEvents(), getTexts()]);
 const past = pastEvents(events, new Date()).map((event) => ({
@@ -40,9 +39,9 @@ const years = [...new Set(past.map(({ year }) => year))];
       </li>
     </ul>
     <SceneNote photos={past.map(({ event }) => eventPhotos(event)[0])} />
-    <p class="mt-10 text-center">
-      <Button href="/galeria" variant="secondary">Ver toda la galería <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" /></Button>
-    </p>
+    <div class="mt-12">
+      <CallToAction figure="galeria" title={texts.closingTitle} text={texts.closingText} href="/galeria" action="Ver la galería" />
+    </div>
     <Lightbox client:load albums={viewer} />
   </Container>
 </BaseLayout>

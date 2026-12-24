@@ -3,13 +3,15 @@
 import { getMetrics, getTexts } from '@/lib/data';
 
 const [metrics, { home }] = await Promise.all([getMetrics(), getTexts()]);
+/** Un periodo como 2025–2026 no se parte en dos líneas. */
+const periods = home.rankPeriods.replaceAll('–', '\u2060–\u2060');
 ---
 
 <section aria-labelledby="cifras">
   <h2 id="cifras" class="sr-only">El club en cifras</h2>
   <dl class="metrics grid grid-cols-2 lg:grid-cols-4">
     <div class="metric">
-      <dt>Lugar entre los clubes de ESPOL<span class="block text-sm font-normal text-text-muted">{home.rankPeriods}</span></dt>
+      <dt>Lugar entre los clubes de ESPOL<span class="block text-sm font-normal text-text-muted">{periods}</span></dt>
       <dd class="type-display">{home.rank}</dd>
     </div>
     {

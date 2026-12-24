@@ -21,7 +21,7 @@ const box = `cierre-${figure}`;
 
 <aside aria-label={title} data-area={area} data-reveal="rise" class:list={['close relative overflow-hidden rounded-lg', area ? 'solid' : 'surface-panel']}>
   <DotBoard class="board absolute inset-0" box={box} cells={42} show={[{ figure, tint: area && '#ffffff' }]} />
-  <div class="relative z-1 p-6 sm:p-10">
+  <div class="copy relative z-1 p-6 sm:p-10">
     <h2 class="type-h2 max-w-[20ch]">{title}</h2>
     <p class="mt-3 max-w-[44ch] text-lead">{text}</p>
     <slot />
@@ -44,6 +44,13 @@ const box = `cierre-${figure}`;
   }
   .close :global(.board) {
     mask-image: linear-gradient(90deg, transparent 42%, #000 68%);
+  }
+  /* El texto termina donde empieza el dibujo. */
+  @media (min-width: 48rem) {
+    .copy {
+      width: calc(66% - 3.5rem);
+      padding-right: 0;
+    }
   }
   @media (max-width: 47.99rem) {
     .figure {

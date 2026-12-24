@@ -137,6 +137,36 @@ test('portada, nosotros, convocatoria y proyecto: las fotos se amplían', async 
   }
 });
 
+test('proyectos: todos van en tarjetas, también en la portada', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#proyectos article.card')).toHaveCount(3);
+  await page.goto('/proyectos');
+  await expect(page.locator('#catalogo article.card')).toHaveCount(5);
+});
+
+test('cierres: el texto no queda sobre el dibujo', async ({ page }) => {
+  for (const path of ['/directiva', '/miembros', '/eventos/pasados', '/proyectos', '/galeria', '/unirme', '/contacto']) {
+    await page.goto(path);
+    for (const width of [768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gap = await page.locator('aside.close').evaluate((panel) => {
+        const figure = panel.querySelector('.figure')!.getBoundingClientRect().left;
+        const texts = [...panel.querySelectorAll('h2, p, a')].map((text) => text.getBoundingClientRect().right);
+        return figure - Math.max(...texts);
+      });
+      expect(gap, `${path} a ${width}px`).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
+test('menú: un evento pasado marca «Eventos pasados»', async ({ page }) => {
+  const current = page.locator('footer [aria-current]');
+  await page.goto('/eventos/hackathon-2025');
+  await expect(current).toHaveText('Eventos pasados');
+  await page.goto('/eventos/taller-de-agentes');
+  await expect(current).toHaveText('Próximos eventos');
+});
+
 test('galería: el álbum enlaza a su evento', async ({ page }) => {
   await page.goto('/galeria#hackathon-2025');
   await page.getByRole('dialog').getByRole('link', { name: 'Ver el evento' }).click();
@@ -217,7 +247,7 @@ test('galería: en el teléfono, el álbum con foco queda a la vista', async ({ 
 });
 
 test('demostración del asistente: responde y cambia la ruta', async ({ page }) => {
-  await page.goto('/proyectos');
+  await page.goto('/proyectos/asistente-del-campus');
   const log = page.getByRole('log');
   const route = page.locator('[data-route]');
   const before = await route.getAttribute('d');

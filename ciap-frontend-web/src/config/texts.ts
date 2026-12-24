@@ -97,7 +97,12 @@ export const defaultTexts = {
     closingTitle: '¿Buscas algo que ya pasó?',
     closingText: 'Ahí están los eventos anteriores, con sus fotos.',
   },
-  past: { title: 'Eventos pasados', intro: 'Lo que organizamos y lo que vivimos, con sus fotos.' },
+  past: {
+    title: 'Eventos pasados',
+    intro: 'Lo que organizamos y lo que vivimos, con sus fotos.',
+    closingTitle: '¿Quieres ver más fotos?',
+    closingText: 'En la galería están todos los álbumes, por categoría y por año.',
+  },
   gallery: {
     title: 'Galería del club',
     intro: 'Lo que no cabe en un informe: las caras, los nervios y las celebraciones.',
@@ -107,10 +112,14 @@ export const defaultTexts = {
   board: {
     title: 'Directiva del club',
     intro: 'Detrás de cada evento hay quien lo planifica, lo organiza y llega antes que el resto.',
+    closingTitle: '¿Buscas a todo el equipo?',
+    closingText: 'Aquí están quienes participan en los proyectos, los talleres y los eventos.',
   },
   members: {
     title: 'Miembros del club',
     intro: 'Carreras distintas, una misma mesa. Aquí están las personas del club, con su carrera y sus perfiles.',
+    closingTitle: '¿Buscas a quienes dirigen el club?',
+    closingText: 'Aquí están la directiva actual y las de periodos anteriores.',
   },
   footer: { phrase: 'Nos mueve entender cómo funcionan las cosas. Nos encuentras en ESPOL, Guayaquil.' },
 };

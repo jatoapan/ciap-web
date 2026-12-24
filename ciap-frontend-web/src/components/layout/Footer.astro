@@ -14,7 +14,7 @@ interface Props {
 const { scene: showScene = false } = Astro.props;
 const [site, { footer }] = await Promise.all([getSiteSettings(), getTexts()]);
 const hasCredits = (await getCreditedPhotos()).length > 0;
-const { pathname } = Astro.url;
+const pathname = Astro.locals.navPath ?? Astro.url.pathname;
 const linkClass =
   'transition-control inline-flex min-h-9 items-center text-text hover:text-text-strong hover:underline underline-offset-4 aria-[current]:text-text-strong aria-[current]:underline';
 ---

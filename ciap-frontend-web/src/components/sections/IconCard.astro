@@ -14,7 +14,7 @@ const { title, text, color, tile = false } = Astro.props;
 
 <li data-area={color} class:list={[tile ? 'tile flex flex-col p-6 sm:p-7' : 'flex gap-4 lg:block']}>
   <span class="icon grid size-14 shrink-0 place-items-center rounded-full"><slot /></span>
-  <div class:list={['min-w-0', tile ? 'mt-auto pt-6' : 'lg:mt-5']}>
+  <div class:list={['min-w-0', tile ? 'mt-8' : 'lg:mt-5']}>
     <h3 class="type-h3">{title}</h3>
     <p class="mt-1.5">{text}</p>
   </div>
