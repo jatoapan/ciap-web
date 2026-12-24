@@ -4,7 +4,7 @@ No hace falta saber programar. Todo se hace desde el editor, en el navegador.
 
 ## Lo básico
 
-1. Entra al editor con tu cuenta.
+1. Entra en <https://ciap-espol.sanity.studio> con tu cuenta, siempre con el mismo método de acceso.
 2. Elige una sección en el menú de la izquierda.
 3. Pulsa **+** para crear una ficha o haz clic en una para cambiarla.
 4. Pulsa **Publicar**. Mientras no publiques, nadie ve el cambio.
