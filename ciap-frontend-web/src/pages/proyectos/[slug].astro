@@ -1,0 +1,122 @@
+---
+import Lightbox from '@/components/interactive/Lightbox';
+import AssistantDemo from '@/components/sections/AssistantDemo.astro';
+import BackLink from '@/components/sections/BackLink.astro';
+import PhotoLink from '@/components/sections/PhotoLink.astro';
+import ProjectCard from '@/components/sections/ProjectCard.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import Container from '@/components/ui/Container.astro';
+import Image from '@/components/ui/Image.astro';
+import Section from '@/components/ui/Section.astro';
+import SocialIcon from '@/components/ui/SocialIcon.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAreas, getProjects } from '@/lib/data';
+
+import { toViewer } from '@/lib/viewer';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    // Los dos siguientes del catálogo, dando la vuelta al final.
+    props: { project, others: [1, 2].flatMap((step) => projects[(index + step) % projects.length] ?? []).filter((other) => other !== project) },
+  }));
+}
+
+const { project, others } = Astro.props;
+const titles = new Map((await getAreas()).map((area) => [area.slug, area.title]));
+---
+
+<BaseLayout title={project.title} description={project.summary}>
+  <Container class="pt-10">
+    <BackLink href="/proyectos">Proyectos</BackLink>
+    <div class="mt-6 grid items-center gap-x-12 gap-y-9 lg:grid-cols-[1fr_1.6fr]">
+      <div>
+        <p class="flex flex-wrap gap-2">{[project.area, ...(project.alsoIn ?? [])].map((area) => <Badge area={area}>{titles.get(area)}</Badge>)}</p>
+        <h1 class="type-h1 mt-4">{project.title}</h1>
+        <p class="mt-4 max-w-[48ch] text-lead">{project.summary}</p>
+        <ul aria-label="Tecnologías" class="mt-6 flex flex-wrap gap-2">
+          {project.technologies.map((name) => <li class="rounded-full border border-border-control px-3.5 py-1 text-sm">{name}</li>)}
+        </ul>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          {project.demoUrl && <Button href={project.demoUrl}>Probar la demo</Button>}
+          {
+            project.repoUrl ? (
+              <Button href={project.repoUrl} variant="secondary"><SocialIcon name="github" /> Ver repositorio</Button>
+            ) : (
+              <p class="flex items-center gap-2 text-sm text-text-muted"><SocialIcon name="github" /> El repositorio aún no está publicado.</p>
+            )
+          }
+        </div>
+      </div>
+      <div class="brand-frame lit overflow-hidden" style={project.slug === 'asistente-del-campus' ? { viewTransitionName: `proyecto-${project.slug}` } : undefined}>
+        {project.slug === 'asistente-del-campus' ? <AssistantDemo /> : <PhotoLink photo={project.image} album={project.slug} class="relative"><Image flush transitionName={`proyecto-${project.slug}`} src={project.image.src} alt={project.image.alt} priority sizes="(min-width: 1024px) 740px, 100vw" /></PhotoLink>}
+      </div>
+    </div>
+    {project.slug !== 'asistente-del-campus' && <Lightbox client:idle albums={[await toViewer(project.slug, project.title, [project.image])]} />}
+  </Container>
+
+  <Container class="grid gap-x-16 gap-y-12 py-section lg:grid-cols-[1fr_1.6fr]">
+    <div>
+      <section aria-labelledby="problema">
+        <h2 id="problema" class="type-h2">El problema</h2>
+        <p class="mt-4 text-lead">{project.problem}</p>
+      </section>
+      <section aria-labelledby="autores" class="mt-10">
+        <h2 id="autores" class="type-h3">Quiénes lo hicieron</h2>
+        <ul class="mt-3">{project.authors.map((name) => <li class="border-b border-border py-2.5 last:border-0">{name}</li>)}</ul>
+      </section>
+    </div>
+    <section aria-labelledby="solucion" data-area={project.area}>
+      <h2 id="solucion" class="type-h2">Cómo funciona</h2>
+      <ol class="steps mt-6" data-reveal-items="rise">
+        {project.solution.map((step, index) => <li><span class="number" aria-hidden="true">{index + 1}</span><p class="text-lead text-text-strong">{step}</p></li>)}
+      </ol>
+    </section>
+  </Container>
+
+  {
+    others.length > 0 && (
+      <Section id="otros-proyectos" title="Otros proyectos" tone="ambient">
+        <ul class="grid gap-6 md:grid-cols-2" data-reveal-items="rise">
+          {others.map((other) => <li><ProjectCard project={other} areaTitle={titles.get(other.area) ?? ''} /></li>)}
+        </ul>
+      </Section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    gap: 1.25rem;
+    align-items: center;
+    padding-block: 1rem;
+  }
+  .number {
+    z-index: 1;
+    display: grid;
+    width: 3.25rem;
+    height: 3.25rem;
+    place-items: center;
+    border: 1px solid var(--area-ink);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--area) 45%, var(--color-surface-1));
+    color: var(--color-text-strong);
+    font-size: var(--text-lead);
+    font-weight: 700;
+  }
+  /* Une cada paso con el siguiente. */
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(1.625rem - 1px);
+    top: 50%;
+    height: 100%;
+    width: 2px;
+    background: color-mix(in srgb, var(--area-ink) 45%, transparent);
+  }
+</style>
