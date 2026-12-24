@@ -1,7 +1,6 @@
 /** Tipos del dominio. Los componentes dependen de estos, no de Sanity. */
 import type { ImageMetadata } from 'astro';
 
-
 export interface SocialLink {
   name: 'instagram' | 'linkedin' | 'youtube' | 'github';
   label: string;
@@ -23,7 +22,10 @@ interface Mockable {
 }
 
 export interface Photo {
-  src: ImageMetadata;
+  /** Archivo local o dirección de la imagen en el CMS. */
+  src: ImageMetadata | string;
+  width: number;
+  height: number;
   alt: string;
   /** Imagen generada con IA que ocupa el lugar de una foto real. */
   generated?: boolean;

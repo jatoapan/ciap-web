@@ -1,0 +1,23 @@
+---
+/** `Image` de Astro para una foto del dominio, sea un archivo local o una del CMS. */
+import type { Photo } from '@/types/domain';
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height' | 'alt'> {
+  photo: Pick<Photo, 'src' | 'width' | 'height'>;
+  /** Obligatorio. Usa "" solo si la imagen es decorativa. */
+  alt: string;
+  /** Por defecto, las medidas de la foto. */
+  width?: number;
+  height?: number;
+  layout?: 'constrained' | 'full-width';
+  fit?: 'cover';
+  format?: 'webp';
+}
+
+const { photo, width = photo.width, height = photo.height, ...rest } = Astro.props;
+const { src } = photo;
+---
+
+{typeof src === 'string' ? <Image src={src} width={width} height={height} {...rest} /> : <Image src={src} width={width} height={height} {...rest} />}

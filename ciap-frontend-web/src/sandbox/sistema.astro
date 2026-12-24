@@ -83,7 +83,7 @@ const items = [
       <Button slot="action" variant="secondary" href="#filtros">Ver filtros</Button>
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card title="Tarjeta con imagen" href="#tarjetas">
-          <Image slot="media" flush src={tortuga} alt="Tortuga de CIAP" sizes="(min-width: 1024px) 400px, 100vw" />
+          <Image slot="media" flush photo={{ src: tortuga, width: tortuga.width, height: tortuga.height }} alt="Tortuga de CIAP" sizes="(min-width: 1024px) 400px, 100vw" />
           <p>Resumen breve del contenido.</p>
         </Card>
         <Card title="Tarjeta sin imagen todavía" href="#tarjetas">

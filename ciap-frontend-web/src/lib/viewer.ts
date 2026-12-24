@@ -3,13 +3,14 @@ import type { Album, ClubEvent, Photo } from '@/types/domain';
 import { getImage } from 'astro:assets';
 
 /** Versión grande de una foto, con su crédito. */
-export async function fullPhoto({ src, alt, credit, generated }: Photo) {
-  const width = Math.min(src.width, 1600);
-  const image = await getImage({ src, width, format: 'webp' });
+export async function fullPhoto({ alt, credit, generated, ...original }: Photo) {
+  const width = Math.min(original.width, 1600);
+  const height = Math.round((width * original.height) / original.width);
+  const image = await getImage({ src: original.src, width, height, format: 'webp' });
   return {
     src: image.src,
     width,
-    height: Math.round((width * src.height) / src.width),
+    height,
     alt,
     credit: generated ? 'Escena ilustrativa, generada con IA' : credit ? `Foto de ${credit.author}, ${credit.license}` : '',
   };
@@ -27,8 +28,10 @@ export const toViewer = async (
   ...(link && { link }),
 });
 
+const address = ({ src }: Photo) => (typeof src === 'string' ? src : src.src);
+
 /** Portada y fotos del álbum de un evento, sin repetir. */
 export function eventPhotos(event: ClubEvent, album?: Album): Photo[] {
   const all = [...(event.image ? [event.image] : []), ...(album?.photos ?? [])];
-  return all.filter((photo, index) => all.findIndex((other) => other.src.src === photo.src.src) === index);
+  return all.filter((photo, index) => all.findIndex((other) => address(other) === address(photo)) === index);
 }

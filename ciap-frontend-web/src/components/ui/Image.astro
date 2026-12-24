@@ -1,10 +1,10 @@
 ---
-import type { ImageMetadata } from 'astro';
-import { Image as AstroImage } from 'astro:assets';
+import type { Photo } from '@/types/domain';
+import PhotoImage from './PhotoImage.astro';
 
 interface Props {
   /** Sin imagen se muestra un espacio neutro con la misma proporción. */
-  src?: ImageMetadata | undefined;
+  photo?: Pick<Photo, 'src' | 'width' | 'height'> | undefined;
   /** Obligatorio. Usa "" solo si la imagen es decorativa. */
   alt: string;
   ratio?: '16/10' | '3/2' | '1/1' | '4/5';
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const {
-  src,
+  photo,
   alt,
   ratio = '16/10',
   sizes = '100vw',
@@ -31,15 +31,15 @@ const {
   transitionName,
 } = Astro.props;
 const [w = 16, h = 10] = ratio.split('/').map(Number);
-const width = src ? Math.min(src.width, 1600) : 0;
+const width = photo ? Math.min(photo.width, 1600) : 0;
 ---
 
 <figure>
   <div class:list={['overflow-hidden bg-surface-2', !flush && 'rounded-lg']} style={{ aspectRatio: ratio, viewTransitionName: transitionName }}>
     {
-      src ? (
-        <AstroImage
-          src={src}
+      photo ? (
+        <PhotoImage
+          photo={photo}
           alt={alt}
           width={width}
           height={Math.round((width * h) / w)}

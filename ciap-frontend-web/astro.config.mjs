@@ -27,6 +27,7 @@ export default defineConfig({
   site: process.env.SITE_URL || 'http://localhost:4321',
   output: 'static',
   integrations: [react(), sitemap({ filter: (page) => new URL(page).pathname !== '/sistema/' }), sandbox()],
+  image: { domains: ['cdn.sanity.io'] },
   vite: { plugins: [tailwindcss()] },
   env: {
     schema: {
