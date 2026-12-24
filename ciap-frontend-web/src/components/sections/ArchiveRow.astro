@@ -3,10 +3,10 @@
 import { formatEventDate } from '@/lib/data/schedule';
 import { eventModes, eventTypes } from '@/lib/labels';
 import Badge from '@/components/ui/Badge.astro';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
 import type { Album, ClubEvent } from '@/types/domain';
 import PhotoLink from './PhotoLink.astro';
 import { eventPhotos } from '@/lib/viewer';
-import { Image } from 'astro:assets';
 import { ArrowRight, Camera } from 'lucide-react';
 
 interface Props {
@@ -41,7 +41,7 @@ const total = eventPhotos(event, album).length;
   </div>
   {event.image && (
     <PhotoLink photo={event.image} album={event.slug} class="photo relative z-1 rounded-lg sm:max-lg:col-start-2">
-      <Image src={event.image.src} alt={event.image.alt} width={680} height={440} fit="cover" layout="constrained" sizes="(min-width: 1024px) 272px, 100vw" format="webp" class="aspect-[17/11] w-full object-cover" />
+      <PhotoImage photo={event.image} alt={event.image.alt} width={680} height={440} fit="cover" layout="constrained" sizes="(min-width: 1024px) 272px, 100vw" format="webp" class="aspect-[17/11] w-full object-cover" />
     </PhotoLink>
   )}
 </article>

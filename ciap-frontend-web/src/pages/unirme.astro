@@ -7,11 +7,11 @@ import PageHeader from '@/components/sections/PageHeader.astro';
 import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
 import { getAreas, getClubPhotos, getRecruitment, getSiteSettings } from '@/lib/data';
 import { topicList } from '@/lib/labels';
 import { formatEventDate } from '@/lib/data/schedule';
 import { toViewer } from '@/lib/viewer';
-import { Image } from 'astro:assets';
 import { ArrowUpRight, Award, CalendarDays, FolderGit2, GraduationCap, Lightbulb, Presentation, Target, Users } from 'lucide-react';
 
 const [recruitment, site, photos, areas] = await Promise.all([getRecruitment(), getSiteSettings(), getClubPhotos(), getAreas()]);
@@ -66,7 +66,7 @@ const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURICompo
         {friends && (
           <figure data-reveal="open" class="relative min-h-72 overflow-hidden rounded-lg">
             <PhotoLink photo={friends} album="companeros" class="absolute inset-0">
-              <Image src={friends.src} alt={friends.alt} layout="full-width" sizes="(min-width: 1024px) 520px, 100vw" format="webp" class="absolute inset-0 size-full object-cover" />
+              <PhotoImage photo={friends} alt={friends.alt} layout="full-width" sizes="(min-width: 1024px) 520px, 100vw" format="webp" class="absolute inset-0 size-full object-cover" />
             </PhotoLink>
             {friends.generated && <figcaption class="absolute bottom-3 left-3 rounded-sm bg-bg/85 px-2 py-1 text-sm">Escena ilustrativa, generada con IA</figcaption>}
           </figure>

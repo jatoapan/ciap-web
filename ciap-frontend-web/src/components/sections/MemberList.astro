@@ -11,12 +11,13 @@ interface Props {
 
 const { id, members } = Astro.props;
 const slug = (text: string) =>
-  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll(' ', '-');
-const careers = [...new Set(members.map((member) => member.career))].sort();
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replaceAll(' ', '-');
+/** Una opción por carrera, aunque alguien la escriba sin tilde o con otra mayúscula. */
+const careers = [...new Map(members.map(({ career }) => [slug(career), career]))].sort(([a], [b]) => a.localeCompare(b));
 ---
 
 <div class="mb-8">
-  <Filter name="carrera" legend="Carrera" target={id} allLabel="Todas" options={careers.map((career) => ({ value: slug(career), label: career }))} />
+  <Filter name="carrera" legend="Carrera" target={id} allLabel="Todas" options={careers.map(([value, label]) => ({ value, label }))} />
 </div>
 <ul id={id} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
   {
@@ -27,6 +28,6 @@ const careers = [...new Set(members.map((member) => member.career))].sort();
     ))
   }
   <li data-filter-empty hidden={members.length > 0} class="col-span-full [&[hidden]]:hidden">
-    <EmptyState title="No hay miembros de esa carrera" description="Prueba con otra carrera." />
+    {members.length > 0 ? <EmptyState title="No hay miembros de esa carrera" description="Prueba con otra carrera." /> : <EmptyState title="Pronto publicaremos este listado" />}
   </li>
 </ul>

@@ -3,8 +3,8 @@
 import Avatar from '@/components/ui/Avatar.astro';
 import Badge from '@/components/ui/Badge.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
 import type { BoardMember, Member } from '@/types/domain';
-import { Image } from 'astro:assets';
 
 interface Props {
   person: BoardMember | Member;
@@ -31,7 +31,7 @@ const networks = [
   <div class:list={['avatar grid place-items-center overflow-hidden', stacked ? 'size-24 rounded-full sm:size-32' : 'row-span-2 size-20 rounded-lg']}>
     {
       person.photo ? (
-        <Image src={person.photo.src} alt={person.photo.alt} width={256} height={256} class="size-full object-cover" />
+        <PhotoImage photo={person.photo} alt={person.photo.alt} width={256} height={256} class="size-full object-cover" />
       ) : (
         <Avatar seed={`${person.name} ${tag}`} class="size-full" />
       )

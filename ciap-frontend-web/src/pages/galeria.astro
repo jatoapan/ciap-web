@@ -6,11 +6,11 @@ import PageHeader from '@/components/sections/PageHeader.astro';
 import Container from '@/components/ui/Container.astro';
 import Filter from '@/components/ui/Filter.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAlbums, getEvents } from '@/lib/data';
+import { getAlbums, getCreditedPhotos, getEvents } from '@/lib/data';
 import { albumCategories, toOptions } from '@/lib/labels';
 import { toViewer } from '@/lib/viewer';
 
-const [albums, events] = await Promise.all([getAlbums(), getEvents()]);
+const [albums, events, credited] = await Promise.all([getAlbums(), getEvents(), getCreditedPhotos()]);
 const years = [...new Set(albums.map((album) => String(album.year)))].sort().reverse();
 const viewer = await Promise.all(
   albums.map((album) => {
@@ -33,10 +33,10 @@ const viewer = await Promise.all(
     <AlbumStrip id="albumes" albums={albums} />
   </section>
   <Container class="pb-section pt-10">
-    <p class="text-sm text-text-muted">
+    {credited.length > 0 && <p class="text-sm text-text-muted">
       Las escenas con personas son ilustrativas, generadas con IA. Las del campus son de ESPOL.{' '}
       <a href="/creditos" class="underline underline-offset-4 hover:text-text-strong">Autoría y licencias</a>
-    </p>
+    </p>}
     <div class="mt-10">
       <CallToAction figure="eventos" title="¿Quieres salir en la próxima foto?" text="Los eventos del club están abiertos a todo el público." href="/eventos" action="Ver próximos eventos" />
     </div>

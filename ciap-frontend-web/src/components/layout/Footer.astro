@@ -2,7 +2,7 @@
 import DotCampus from '@/components/sections/DotCampus.astro';
 import Container from '@/components/ui/Container.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
-import { getSiteSettings } from '@/lib/data';
+import { getCreditedPhotos, getSiteSettings } from '@/lib/data';
 import { currentState, footerNav } from '@/lib/navigation';
 import Logo from './Logo.astro';
 
@@ -13,6 +13,7 @@ interface Props {
 
 const { scene: showScene = false } = Astro.props;
 const site = await getSiteSettings();
+const hasCredits = (await getCreditedPhotos()).length > 0;
 const { pathname } = Astro.url;
 const linkClass =
   'transition-control inline-flex min-h-9 items-center text-text hover:text-text-strong hover:underline underline-offset-4 aria-[current]:text-text-strong aria-[current]:underline';
@@ -79,7 +80,7 @@ const linkClass =
   <Container>
     <div class="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-border py-6 text-sm text-text-muted">
     <p>© {new Date().getFullYear()} {site.name}. {site.fullName}.</p>
-    <a href="/creditos" class="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-text-strong">Créditos de las fotos</a>
+    {hasCredits && <a href="/creditos" class="inline-flex min-h-6 items-center underline underline-offset-4 hover:text-text-strong">Créditos de las fotos</a>}
     </div>
   </Container>
   </div>

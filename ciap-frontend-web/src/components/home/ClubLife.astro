@@ -3,12 +3,13 @@ import Lightbox from '@/components/interactive/Lightbox';
 import PhotoLink from '@/components/sections/PhotoLink.astro';
 import Button from '@/components/ui/Button.astro';
 import Section from '@/components/ui/Section.astro';
-import { getClubPhotos } from '@/lib/data';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
+import { getClubPhotos, getCreditedPhotos } from '@/lib/data';
 import { toViewer } from '@/lib/viewer';
-import { Image } from 'astro:assets';
 import { ArrowRight } from 'lucide-react';
 
 const photos = (await getClubPhotos()).slice(0, 5);
+const hasCredits = (await getCreditedPhotos()).length > 0;
 const hasGenerated = photos.some((photo) => photo.generated);
 ---
 
@@ -21,8 +22,8 @@ const hasGenerated = photos.some((photo) => photo.generated);
       photos.map((photo, index) => (
         <li class="relative overflow-hidden rounded-lg bg-surface-2">
           <PhotoLink photo={photo} album="fotos-del-club" index={index} class="absolute inset-0">
-          <Image
-            src={photo.src}
+          <PhotoImage
+            photo={photo}
             alt={photo.alt}
             layout="full-width"
             sizes={index === 0 ? '(min-width: 1024px) 830px, 100vw' : '(min-width: 1024px) 410px, 50vw'}
@@ -34,10 +35,10 @@ const hasGenerated = photos.some((photo) => photo.generated);
       ))
     }
   </ul>
-  <p class="mt-4 text-sm text-text-muted">
+  {hasCredits && <p class="mt-4 text-sm text-text-muted">
     {hasGenerated && 'Las escenas con personas son ilustrativas, generadas con IA. Las del monumento y la FIEC son de ESPOL. '}
     <a href="/creditos" class="underline underline-offset-4 hover:text-text-strong">Autoría y licencias</a>
-  </p>
+  </p>}
   <Lightbox client:idle albums={[await toViewer('fotos-del-club', 'Vida en el club', photos)]} />
 </Section>
 

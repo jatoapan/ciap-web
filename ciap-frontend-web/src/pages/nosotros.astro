@@ -8,9 +8,9 @@ import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import DotBoard from '@/components/ui/DotBoard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
 import { getClubPhotos, getClubProfile } from '@/lib/data';
 import { toViewer } from '@/lib/viewer';
-import { Image } from 'astro:assets';
 import { ArrowRight } from 'lucide-react';
 
 const [profile, [photo]] = await Promise.all([getClubProfile(), getClubPhotos()]);
@@ -74,7 +74,7 @@ const purposes = [
       {photo && (
       <figure class="team-photo relative min-h-60">
         <PhotoLink photo={photo} album="equipo" class="absolute inset-0">
-          <Image src={photo.src} alt={photo.alt} layout="full-width" sizes="(min-width: 1024px) 800px, 100vw" format="webp" class="absolute inset-0 size-full object-cover" />
+          <PhotoImage photo={photo} alt={photo.alt} layout="full-width" sizes="(min-width: 1024px) 800px, 100vw" format="webp" class="absolute inset-0 size-full object-cover" />
         </PhotoLink>
         {photo.generated && <figcaption class="absolute bottom-3 right-3 rounded-sm bg-bg/85 px-2 py-1 text-sm">Escena ilustrativa, generada con IA</figcaption>}
       </figure>

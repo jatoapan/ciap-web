@@ -2,6 +2,7 @@
 import PageHeader from '@/components/sections/PageHeader.astro';
 import BoardGrid from '@/components/sections/BoardGrid.astro';
 import Container from '@/components/ui/Container.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getBoards } from '@/lib/data';
 import { ArrowRight, ChevronDown, History } from 'lucide-react';
@@ -15,7 +16,7 @@ const [current, ...previous] = await getBoards();
   </PageHeader>
   <Container class="pb-section">
     <h2 class="sr-only">Directiva actual</h2>
-    {current && <BoardGrid members={current.members} />}
+    {current ? <BoardGrid members={current.members} /> : <EmptyState title="Pronto publicaremos la directiva" />}
 
     {
       previous.length > 0 && (

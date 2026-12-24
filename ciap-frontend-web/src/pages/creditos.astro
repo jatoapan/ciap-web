@@ -15,14 +15,14 @@ const photos = await getCreditedPhotos();
   <PageHeader
     figure="galeria"
     title="Créditos de las fotos"
-    description="Fotografías de terceros con licencia libre. Se muestran recortadas y no retratan a miembros del club. Las demás escenas con personas del sitio son ilustrativas, generadas con IA. La del aula aparece además, con marcas añadidas, en la pantalla de ejemplo del detector de seguridad."
+    description={photos.length === 0 ? 'El sitio no usa ahora fotografías de terceros.' : 'Fotografías de terceros con licencia libre. Se muestran recortadas y no retratan a miembros del club. Las demás escenas con personas del sitio son ilustrativas, generadas con IA. La del aula aparece además, con marcas añadidas, en la pantalla de ejemplo del detector de seguridad.'}
   />
   <Container class="pb-section">
     <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {
-        photos.map(({ src, alt, credit }) => (
+        photos.map(({ alt, credit, ...photo }) => (
           <li>
-            <Image src={src} alt={alt} ratio="3/2" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+            <Image photo={photo} alt={alt} ratio="3/2" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
             {credit && (
               <p class="mt-3 text-sm">
                 <a href={credit.source} class="text-link underline underline-offset-4">Foto de {credit.author}</a>

@@ -36,9 +36,11 @@ const titles = new Map((await getAreas()).map((area) => [area.slug, area.title])
         <p class="flex flex-wrap gap-2">{[project.area, ...(project.alsoIn ?? [])].map((area) => <Badge area={area}>{titles.get(area)}</Badge>)}</p>
         <h1 class="type-h1 mt-4">{project.title}</h1>
         <p class="mt-4 max-w-[48ch] text-lead">{project.summary}</p>
-        <ul aria-label="Tecnologías" class="mt-6 flex flex-wrap gap-2">
-          {project.technologies.map((name) => <li class="rounded-full border border-border-control px-3.5 py-1 text-sm">{name}</li>)}
-        </ul>
+        {project.technologies.length > 0 && (
+          <ul aria-label="Tecnologías" class="mt-6 flex flex-wrap gap-2">
+            {project.technologies.map((name) => <li class="rounded-full border border-border-control px-3.5 py-1 text-sm">{name}</li>)}
+          </ul>
+        )}
         <div class="mt-7 flex flex-wrap items-center gap-3">
           {project.demoUrl && <Button href={project.demoUrl}>Probar la demo</Button>}
           {
@@ -51,7 +53,7 @@ const titles = new Map((await getAreas()).map((area) => [area.slug, area.title])
         </div>
       </div>
       <div class="brand-frame lit overflow-hidden" style={project.slug === 'asistente-del-campus' ? { viewTransitionName: `proyecto-${project.slug}` } : undefined}>
-        {project.slug === 'asistente-del-campus' ? <AssistantDemo /> : <PhotoLink photo={project.image} album={project.slug} class="relative"><Image flush transitionName={`proyecto-${project.slug}`} src={project.image.src} alt={project.image.alt} priority sizes="(min-width: 1024px) 740px, 100vw" /></PhotoLink>}
+        {project.slug === 'asistente-del-campus' ? <AssistantDemo /> : <PhotoLink photo={project.image} album={project.slug} class="relative"><Image flush transitionName={`proyecto-${project.slug}`} photo={project.image} alt={project.image.alt} priority sizes="(min-width: 1024px) 740px, 100vw" /></PhotoLink>}
       </div>
     </div>
     {project.slug !== 'asistente-del-campus' && <Lightbox client:idle albums={[await toViewer(project.slug, project.title, [project.image])]} />}

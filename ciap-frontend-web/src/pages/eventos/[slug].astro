@@ -9,11 +9,11 @@ import Button from '@/components/ui/Button.astro';
 import Container from '@/components/ui/Container.astro';
 import Section from '@/components/ui/Section.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
 import { getAlbums, getEvents, getSiteSettings } from '@/lib/data';
 import { formatEventDate, isUpcoming, pastEvents, upcomingEvents } from '@/lib/data/schedule';
 import { eventModes, eventPlace, eventTypes } from '@/lib/labels';
 import { eventPhotos, toViewer } from '@/lib/viewer';
-import { Image } from 'astro:assets';
 import { CalendarDays, Camera, Clock, MapPin, MonitorPlay } from 'lucide-react';
 
 export async function getStaticPaths() {
@@ -66,7 +66,7 @@ const register =
           <figure>
             <div class="brand-frame lit overflow-hidden">
               <PhotoLink photo={event.image} album={event.slug} class="relative">
-              <Image src={event.image.src} alt={event.image.alt} width={1200} height={750} fit="cover" layout="constrained" sizes="(min-width: 1024px) 640px, 100vw" format="webp" loading="eager" fetchpriority="high" class="aspect-[16/10] w-full object-cover" />
+              <PhotoImage photo={event.image} alt={event.image.alt} width={1200} height={750} fit="cover" layout="constrained" sizes="(min-width: 1024px) 640px, 100vw" format="webp" loading="eager" fetchpriority="high" class="aspect-[16/10] w-full object-cover" />
               </PhotoLink>
             </div>
             {event.isMock && <figcaption class="mt-2 text-sm text-text-muted">{event.image.generated ? 'Escena ilustrativa, generada con IA.' : 'Foto ilustrativa.'}</figcaption>}
@@ -98,7 +98,7 @@ const register =
           {photos.map((photo, index) => (
             <li>
               <PhotoLink photo={photo} album={event.slug} index={index} class="relative rounded-lg">
-                <Image src={photo.src} alt={photo.alt} width={820} height={615} fit="cover" layout="constrained" sizes="(min-width: 1024px) 400px, 50vw" format="webp" class="aspect-[4/3] w-full object-cover" />
+                <PhotoImage photo={photo} alt={photo.alt} width={820} height={615} fit="cover" layout="constrained" sizes="(min-width: 1024px) 400px, 50vw" format="webp" class="aspect-[4/3] w-full object-cover" />
               </PhotoLink>
             </li>
           ))}

@@ -15,7 +15,7 @@ const areas = await getAreas();
         <li data-area={slug} class={`tile ${slug} relative overflow-hidden rounded-lg`}>
           <div class="drawing" aria-hidden="true"><AreaArt area={slug} /></div>
           <div class="copy">
-            <h3 class:list={[slug === 'ia' ? 'type-h2' : 'type-h3']}>
+            <h3 class:list={['hyphens-auto', slug === 'ia' ? 'type-h2' : 'type-h3']}>
               <a href={`/proyectos?area=${slug}`} class="link">{title}</a>
             </h3>
             <p class:list={['mt-2', slug === 'ia' && 'text-lead']}>{description}</p>

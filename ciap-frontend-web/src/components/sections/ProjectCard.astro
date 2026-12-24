@@ -3,9 +3,9 @@ import Avatar from '@/components/ui/Avatar.astro';
 import Badge from '@/components/ui/Badge.astro';
 import Card from '@/components/ui/Card.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
+import PhotoImage from '@/components/ui/PhotoImage.astro';
 import { areaShort } from '@/lib/labels';
 import type { Project } from '@/types/domain';
-import { Image } from 'astro:assets';
 import { ArrowRight } from 'lucide-react';
 
 interface Props {
@@ -21,15 +21,17 @@ const authors = project.authors.length;
 <Card title={project.title} href={`/proyectos/${project.slug}`} featured={wide} wide={wide}>
   <div slot="media" data-area={project.area} class:list={['stage grid h-full place-items-center', wide ? 'p-6' : 'px-6 pt-6']}>
     <div class:list={['screen w-full overflow-hidden', wide ? 'rounded-lg' : 'rounded-t-lg']} style={{ viewTransitionName: `proyecto-${project.slug}` }}>
-      <Image src={project.image.src} alt="" width={960} height={600} fit="cover" layout="constrained" sizes="(min-width: 1024px) 430px, (min-width: 768px) 50vw, 100vw" format="webp" loading={wide ? 'eager' : 'lazy'} class="w-full" />
+      <PhotoImage photo={project.image} alt="" width={960} height={600} fit="cover" layout="constrained" sizes="(min-width: 1024px) 430px, (min-width: 768px) 50vw, 100vw" format="webp" loading={wide ? 'eager' : 'lazy'} class="aspect-[16/10] object-cover w-full" />
     </div>
   </div>
   <span slot="above" class="flex flex-wrap gap-2"><Badge area={project.area}>{areaTitle}</Badge>{project.alsoIn?.map((area) => <Badge area={area}>{areaShort[area]}</Badge>)}</span>
   <p>{project.summary}</p>
   {wide && <p class="text-text-muted max-lg:hidden">{project.problem}</p>}
-  <ul aria-label="Tecnologías" class="flex flex-wrap gap-2">
-    {project.technologies.map((name) => <li class="rounded-full border border-border-control/70 px-3 py-0.5 text-sm">{name}</li>)}
-  </ul>
+  {project.technologies.length > 0 && (
+    <ul aria-label="Tecnologías" class="flex flex-wrap gap-2">
+      {project.technologies.map((name) => <li class="rounded-full border border-border-control/70 px-3 py-0.5 text-sm">{name}</li>)}
+    </ul>
+  )}
   <p class="mt-auto flex items-center gap-3 pt-2 text-sm text-text-muted">
     <span class="flex" aria-hidden="true">
       {project.authors.slice(0, 4).map((author) => <span class="author"><Avatar seed={JSON.stringify(author)} /></span>)}
