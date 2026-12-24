@@ -1,0 +1,23 @@
+{
+  "name": "ciap-cms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "check": "tsc --noEmit",
+    "validate": "sanity schema validate"
+  },
+  "dependencies": {
+    "@sanity/vision": "7.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanity": "7.1.0",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "6.0.3"
+  }
+}
