@@ -1,0 +1,153 @@
+---
+/**
+ * Filtra los elementos de una lista ya renderizada.
+ *
+ * Cada elemento lleva `data-<name>="valor otro-valor"` dentro de `#<target>`.
+ * El estado vacío opcional lleva `data-filter-empty` dentro del mismo contenedor.
+ * Son radios nativos: las flechas del teclado funcionan sin código propio.
+ */
+interface Props {
+  /** Nombre del atributo y del parámetro en la URL, p. ej. "area". */
+  name: string;
+  legend: string;
+  target: string;
+  options: { value: string; label: string }[];
+  allLabel?: string;
+  /** Deja el nombre del filtro solo para lectores de pantalla. */
+  hideLegend?: boolean;
+}
+
+const { name, legend, target, options, allLabel = 'Todos', hideLegend = false } = Astro.props;
+const all = [{ value: '', label: allLabel }, ...options];
+---
+
+<ciap-filter data-name={name} data-target={target} data-requires-js class="block min-w-0 max-w-full">
+  <fieldset class="min-w-0">
+    <legend class={hideLegend ? 'sr-only' : 'mb-2 text-sm text-text-muted'}>{legend}</legend>
+    <div class="options flex flex-wrap gap-2">
+      {
+        all.map(({ value, label }, index) => (
+          <label class="option transition-control relative inline-flex min-h-target items-center rounded-full border border-border-control px-4 text-sm font-medium text-text hover:bg-surface-2 hover:text-text-strong active:scale-[0.97]">
+            <input
+              type="radio"
+              name={`${target}-${name}`}
+              value={value}
+              checked={index === 0}
+              class="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+            {label}
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <p class="sr-only" role="status"></p>
+</ciap-filter>
+
+<style>
+  /* En móvil, una fila que se desliza; la última opción visible queda cortada.
+     Con mucho zoom (poca altura) las opciones siguen en varias líneas. */
+  @media (max-width: 40rem) and (min-height: 30rem) {
+    .options {
+      flex-wrap: nowrap;
+      margin: -0.5rem calc(var(--spacing-gutter) * -1);
+      padding: 0.5rem var(--spacing-gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--spacing-gutter);
+      scrollbar-width: none;
+    }
+    .option {
+      flex: none;
+    }
+  }
+  .option:has(input:checked) {
+    background: var(--color-action);
+    border-color: var(--color-action);
+    color: var(--color-on-action);
+  }
+  .option:has(input:focus-visible) {
+    outline: var(--focus-width) solid var(--color-link);
+    outline-offset: var(--focus-offset);
+  }
+  @media (forced-colors: active) {
+    .option:has(input:checked) {
+      border-width: 3px;
+    }
+  }
+</style>
+
+<script>
+  class CiapFilter extends HTMLElement {
+    connectedCallback() {
+      const initial = new URL(location.href).searchParams.get(this.dataset['name'] ?? '');
+      const match = this.inputs.find((input) => input.value === initial);
+      if (match) match.checked = true;
+      this.apply(false);
+      if (match) this.reveal(match);
+      this.addEventListener('change', () => this.apply(true));
+    }
+
+    /** Deja a la vista la opción elegida cuando la fila se desliza. */
+    reveal(input: HTMLInputElement) {
+      const row = this.querySelector('.options');
+      const option = input.parentElement;
+      if (!row || !option) return;
+      const [outer, inner] = [row.getBoundingClientRect(), option.getBoundingClientRect()];
+      row.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
+    }
+
+    get inputs() {
+      return [...this.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    }
+
+    apply(fromUser: boolean) {
+      const name = this.dataset['name'] ?? '';
+      const target = this.dataset['target'] ?? '';
+      const list = document.getElementById(target);
+      if (!list) return;
+
+      if (fromUser) {
+        // Con las flechas del teclado el cambio es inmediato.
+        list.toggleAttribute('data-filtered', !this.querySelector('input:focus-visible'));
+        const url = new URL(location.href);
+        const value = this.inputs.find((input) => input.checked)?.value;
+        if (value) url.searchParams.set(name, value);
+        else url.searchParams.delete(name);
+        history.replaceState(history.state, '', url);
+      }
+
+      // Varios filtros pueden compartir la misma lista (área y carrera).
+      const active = [
+        ...document.querySelectorAll<CiapFilter>(`ciap-filter[data-target="${target}"]`),
+      ].map((filter) => ({
+        key: filter.dataset['name'] ?? '',
+        value: filter.querySelector<HTMLInputElement>('input:checked')?.value ?? '',
+      }));
+
+      // Una etiqueta dentro de un elemento puede repetir el atributo; solo cuenta el de fuera.
+      const items = [...list.querySelectorAll<HTMLElement>(`[data-${name}]`)].filter(
+        (item) => !item.parentElement?.closest(`[data-${name}]`),
+      );
+      let visible = 0;
+      for (const item of items) {
+        const show = active.every(
+          ({ key, value }) =>
+            !value || (item.getAttribute(`data-${key}`) ?? '').split(' ').includes(value),
+        );
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      const empty = list.querySelector<HTMLElement>('[data-filter-empty]');
+      if (empty) empty.hidden = visible > 0;
+
+      const status = this.querySelector('[role="status"]');
+      if (fromUser && status) {
+        status.textContent = visible === 1 ? '1 resultado' : `${visible} resultados`;
+      }
+    }
+  }
+
+  customElements.define('ciap-filter', CiapFilter);
+</script>

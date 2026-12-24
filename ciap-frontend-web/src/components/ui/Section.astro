@@ -1,0 +1,37 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  title: string;
+  /** Genera el id del título y sirve de ancla. */
+  id: string;
+  description?: string;
+  tone?: 'base' | 'raised' | 'ambient';
+  class?: string;
+  /** Nivel del título; ajústalo para no saltar niveles. */
+  level?: 2 | 3;
+}
+
+const { title, id, description, tone = 'base', level = 2, class: className } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-titulo`}
+  class:list={['py-section', {
+    'border-y border-border bg-surface-1': tone === 'raised',
+    'border-y border-border surface-ambient': tone === 'ambient',
+  }, className]}
+>
+  <Container>
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div class="max-w-reading">
+        <Heading id={`${id}-titulo`} class="type-h2">{title}</Heading>
+        {description && <p class="mt-3 max-w-[52ch] text-lead">{description}</p>}
+      </div>
+      <slot name="action" />
+    </div>
+    <slot />
+  </Container>
+</section>

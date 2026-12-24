@@ -1,0 +1,31 @@
+---
+import type { AreaSlug } from '@/types/domain';
+
+/** Informa un estado o un tipo. No se usa como adorno sobre los títulos. */
+interface Props {
+  tone?: 'neutral' | 'success' | 'warning';
+  /** Tiñe la etiqueta con el color de un área. */
+  area?: AreaSlug;
+}
+
+const { tone = 'neutral', area } = Astro.props;
+const tones = { neutral: 'text-text', success: 'text-success', warning: 'text-warning' };
+---
+
+<span
+  data-area={area}
+  class:list={[
+    'inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-current/30 px-2.5 py-0.5 text-sm font-medium',
+    area ? 'area-badge' : tones[tone],
+  ]}
+>
+  <slot />
+</span>
+
+<style>
+  .area-badge {
+    color: var(--area-ink);
+    border-color: color-mix(in srgb, var(--area-ink) 35%, transparent);
+    background: color-mix(in srgb, var(--area) 18%, transparent);
+  }
+</style>

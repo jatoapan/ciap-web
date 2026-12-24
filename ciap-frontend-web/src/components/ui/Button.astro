@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Common = { variant?: 'primary' | 'secondary' | 'inverse' | 'quiet'; class?: string };
+type LinkProps = Common & { href: string } & Omit<HTMLAttributes<'a'>, 'class' | 'href'>;
+type ButtonProps = Common & { href?: undefined } & Omit<HTMLAttributes<'button'>, 'class'>;
+type Props = LinkProps | ButtonProps;
+
+const { variant = 'primary', class: className, href, ...rest } = Astro.props;
+
+const variants = {
+  primary: 'bg-action text-on-action hover:bg-action-hover',
+  secondary:
+    'border border-border-control bg-panel text-text-strong hover:border-text-muted hover:bg-surface-2',
+  /** Sobre un panel de color. */
+  inverse: 'bg-text-strong text-bg hover:bg-text',
+  quiet: 'text-link underline decoration-1 underline-offset-4 hover:decoration-2',
+};
+
+const classes = [
+  'transition-control inline-flex min-h-target items-center justify-center gap-2 rounded-full text-body font-semibold max-sm:text-center sm:whitespace-nowrap',
+  'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
+  variant === 'quiet' ? 'px-1' : 'px-6',
+  variants[variant],
+  className,
+];
+---
+
+{
+  href !== undefined ? (
+    <a href={href} class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classes} {...(rest as HTMLAttributes<'button'>)}>
+      <slot />
+    </button>
+  )
+}

@@ -1,0 +1,45 @@
+---
+/** Sin foto, cada persona recibe un dibujo de puntos propio: el mismo nombre da siempre el mismo dibujo. */
+import type { AreaSlug } from '@/types/domain';
+
+interface Props {
+  seed: string;
+  area?: AreaSlug;
+  class?: string;
+}
+
+const { seed, area, class: className } = Astro.props;
+let state = [...seed].reduce((hash, char) => Math.imul(hash ^ char.charCodeAt(0), 16777619), 2166136261);
+const random = () => {
+  state = Math.imul(state ^ (state >>> 15), 2246822519) + 0x9e3779b9;
+  return ((state ^ (state >>> 13)) >>> 0) / 2 ** 32;
+};
+const palette: AreaSlug[] = ['software', 'ia', 'datos', 'agentes', 'cloud', 'investigacion'];
+const color = area ?? palette[Math.floor(random() * palette.length)];
+const SIZE = 9;
+const middle = (SIZE - 1) / 2;
+// Media figura al azar y la otra media en espejo.
+const dots = Array.from({ length: SIZE }, (_, y) =>
+  Array.from({ length: middle + 1 }, (_, x) => {
+    const distance = Math.hypot(x - middle, y - middle) / middle;
+    const radius = distance > 1.05 ? 0 : [0, 0.16, 0.3, 0.44][Math.floor(random() * 4)] ?? 0;
+    return x === middle ? [{ x, y, radius }] : [{ x, y, radius }, { x: SIZE - 1 - x, y, radius }];
+  }),
+)
+  .flat(2)
+  .filter(({ radius }) => radius > 0);
+---
+
+<svg viewBox={`-0.5 -0.5 ${SIZE} ${SIZE}`} data-area={color} class:list={['avatar', className]} aria-hidden="true">
+  <rect x="-0.5" y="-0.5" width={SIZE} height={SIZE} class="ground"></rect>
+  {dots.map(({ x, y, radius }) => <circle cx={x} cy={y} r={radius} />)}
+</svg>
+
+<style>
+  .ground {
+    fill: var(--area);
+  }
+  circle {
+    fill: #fff;
+  }
+</style>

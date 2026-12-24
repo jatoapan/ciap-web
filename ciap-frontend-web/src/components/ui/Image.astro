@@ -1,0 +1,73 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image as AstroImage } from 'astro:assets';
+
+interface Props {
+  /** Sin imagen se muestra un espacio neutro con la misma proporción. */
+  src?: ImageMetadata | undefined;
+  /** Obligatorio. Usa "" solo si la imagen es decorativa. */
+  alt: string;
+  ratio?: '16/10' | '3/2' | '1/1' | '4/5';
+  sizes?: string;
+  /** Solo para la imagen principal visible al cargar. */
+  priority?: boolean;
+  /** Dentro de una tarjeta, que ya recorta las esquinas. */
+  flush?: boolean;
+  caption?: string;
+  /** Nombre compartido entre páginas para que la imagen pase de una a otra. */
+  transitionName?: string;
+  credit?: { text: string; href: string };
+}
+
+const {
+  src,
+  alt,
+  ratio = '16/10',
+  sizes = '100vw',
+  priority = false,
+  flush = false,
+  caption,
+  credit,
+  transitionName,
+} = Astro.props;
+const [w = 16, h = 10] = ratio.split('/').map(Number);
+const width = src ? Math.min(src.width, 1600) : 0;
+---
+
+<figure>
+  <div class:list={['overflow-hidden bg-surface-2', !flush && 'rounded-lg']} style={{ aspectRatio: ratio, viewTransitionName: transitionName }}>
+    {
+      src ? (
+        <AstroImage
+          src={src}
+          alt={alt}
+          width={width}
+          height={Math.round((width * h) / w)}
+          fit="cover"
+          layout="constrained"
+          sizes={sizes}
+          format="webp"
+          class="size-full object-cover"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+        />
+      ) : (
+        <div class="grid size-full place-items-center p-4 text-sm text-text-muted">
+          Foto pendiente
+        </div>
+      )
+    }
+  </div>
+  {
+    (caption || credit) && (
+      <figcaption class="mt-2 text-sm text-text-muted">
+        {caption}
+        {credit && (
+          <a href={credit.href} class="underline underline-offset-4 hover:text-text-strong">
+            {credit.text}
+          </a>
+        )}
+      </figcaption>
+    )
+  }
+</figure>

@@ -1,0 +1,116 @@
+---
+/**
+ * Pestañas con el patrón de WAI-ARIA y activación automática.
+ * El contenido de cada una va en `<div slot="<id>">`.
+ * Sin JavaScript se muestran todos los paneles seguidos, con su título.
+ */
+interface Props {
+  label: string;
+  tabs: { id: string; label: string }[];
+}
+
+const { label, tabs } = Astro.props;
+const panels = await Promise.all(
+  tabs.map(async (tab) => ({ ...tab, html: await Astro.slots.render(tab.id) })),
+);
+---
+
+<ciap-tabs class="block">
+  <div
+    role="tablist"
+    aria-label={label}
+    data-requires-js
+    class="tabs mb-8 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-border p-1"
+  >
+    {
+      tabs.map((tab, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${tab.id}`}
+          aria-controls={`panel-${tab.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+          class="tab transition-control min-h-target shrink-0 rounded-full border border-transparent px-3 text-sm font-semibold sm:px-4 sm:text-body text-text-muted hover:text-text-strong"
+        >
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    panels.map((panel) => (
+      <div role="tabpanel" id={`panel-${panel.id}`} aria-labelledby={`tab-${panel.id}`}>
+        <p class="no-js-title type-h3 mt-8 mb-4 text-text-strong">{panel.label}</p>
+        <Fragment set:html={panel.html} />
+      </div>
+    ))
+  }
+</ciap-tabs>
+
+<style>
+  .tabs {
+    background: var(--color-surface-1);
+  }
+  .tab[aria-selected='true'] {
+    border-color: var(--color-link);
+    background: color-mix(in srgb, var(--color-action) 32%, transparent);
+    color: var(--color-text-strong);
+  }
+  .tab:focus-visible {
+    outline-offset: -2px;
+  }
+  :global(html.js) .no-js-title {
+    display: none;
+  }
+  /* Evita el parpadeo de los demás paneles antes de que cargue el script. */
+  :global(html.js) ciap-tabs:not([data-ready]) [role='tabpanel'] ~ [role='tabpanel'] {
+    display: none;
+  }
+</style>
+
+<script>
+  class CiapTabs extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLElement>('[role="tab"]')];
+
+      const select = (next: HTMLElement, focus: boolean) => {
+        for (const tab of tabs) {
+          const selected = tab === next;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+          if (panel) panel.hidden = !selected;
+        }
+        if (focus) next.focus();
+      };
+
+      const fromHash = tabs.find((tab) => `#${tab.id.replace('tab-', '')}` === location.hash);
+      const first = fromHash ?? tabs[0];
+      if (first) select(first, false);
+      this.dataset['ready'] = '';
+
+      this.addEventListener('click', (event) => {
+        const tab = (event.target as Element).closest<HTMLElement>('[role="tab"]');
+        if (tab) select(tab, false);
+      });
+
+      this.addEventListener('keydown', (event) => {
+        const index = tabs.indexOf(event.target as HTMLElement);
+        if (index < 0) return;
+        const targets: Record<string, number> = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        const next = tabs[targets[event.key] ?? -1];
+        if (!next) return;
+        event.preventDefault();
+        select(next, true);
+      });
+    }
+  }
+
+  customElements.define('ciap-tabs', CiapTabs);
+</script>

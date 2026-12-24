@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  /** `reading` limita el ancho para texto largo. */
+  size?: 'content' | 'reading';
+}
+
+const { size = 'content', class: className, ...rest } = Astro.props;
+
+// Clases completas: Tailwind descarta las variables que solo aparecen en `style`.
+const widths = {
+  content: 'max-w-[calc(var(--container-content)+2*var(--spacing-gutter))]',
+  reading: 'max-w-[calc(var(--container-reading)+2*var(--spacing-gutter))]',
+};
+---
+
+<div
+  class:list={['mx-auto w-full px-gutter', widths[size], className]}
+  {...rest}
+>
+  <slot />
+</div>
