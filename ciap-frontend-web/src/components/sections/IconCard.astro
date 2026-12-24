@@ -1,0 +1,36 @@
+---
+/** Icono de color, título y una línea. `tile` la pone a todo color; sin él va sobre el fondo. */
+import type { AreaSlug } from '@/types/domain';
+
+interface Props {
+  title: string;
+  text: string;
+  color: AreaSlug;
+  tile?: boolean;
+}
+
+const { title, text, color, tile = false } = Astro.props;
+---
+
+<li data-area={color} class:list={[tile ? 'tile flex flex-col p-6 sm:p-7' : 'flex gap-4 lg:block']}>
+  <span class="icon grid size-14 shrink-0 place-items-center rounded-full"><slot /></span>
+  <div class:list={['min-w-0', tile ? 'mt-auto pt-6' : 'lg:mt-5']}>
+    <h3 class="type-h3">{title}</h3>
+    <p class="mt-1.5">{text}</p>
+  </div>
+</li>
+
+<style>
+  .icon {
+    color: #fff;
+    background: var(--area);
+  }
+  .tile {
+    border-radius: var(--radius-lg);
+    background: var(--area);
+    color: #fff;
+  }
+  .tile .icon {
+    background: rgb(255 255 255 / 0.16);
+  }
+</style>

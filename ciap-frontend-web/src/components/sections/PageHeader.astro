@@ -1,0 +1,47 @@
+---
+/** Encabezado de las páginas interiores. En `badge` va solo un estado, nunca un adorno. */
+import Container from '@/components/ui/Container.astro';
+import DotBoard from '@/components/ui/DotBoard.astro';
+import type { Figure } from '@/lib/dot-figures';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Dibujo de puntos de la página, a la derecha del título. */
+  figure?: Figure;
+}
+
+const { title, description, figure } = Astro.props;
+---
+
+<div class="head relative overflow-clip">
+  {figure && <DotBoard class="board absolute inset-0 max-md:hidden" box="figura" show={[{ figure }]} />}
+  <Container class:list={['relative grid items-center gap-x-10 pb-8 pt-10 md:pb-10 md:pt-12', figure && 'with-figure']}>
+    <div class="relative z-1">
+      <div class="mb-5 empty:hidden"><slot name="badge" /></div>
+      <h1 class="type-display">{title}</h1>
+      {description && <p class="mt-5 max-w-[46ch] text-lead">{description}</p>}
+      <slot />
+    </div>
+    {figure && <div id="figura" class="figure max-md:hidden"></div>}
+  </Container>
+</div>
+
+<style>
+  .head {
+    margin-top: calc(var(--header-height) * -1);
+    padding-top: var(--header-height);
+  }
+  .figure {
+    aspect-ratio: 1;
+  }
+  @media (min-width: 48rem) {
+    .head :global(.with-figure) {
+      grid-template-columns: 1fr clamp(14rem, 26vw, 21rem);
+    }
+    .head :global(.board) {
+      mask-image: linear-gradient(90deg, transparent 35%, #000 72%), linear-gradient(#000 82%, transparent);
+      mask-composite: intersect;
+    }
+  }
+</style>
