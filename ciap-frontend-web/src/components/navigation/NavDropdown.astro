@@ -1,0 +1,119 @@
+---
+/**
+ * Desplegable sobre `<details>`: abre con teclado, táctil y sin JavaScript.
+ * El script añade cierre con Escape, al pulsar fuera y al salir con Tab.
+ */
+import { currentState, isGroupCurrent, type NavGroup } from '@/lib/navigation';
+import { ChevronDown } from 'lucide-react';
+
+interface Props {
+  group: NavGroup;
+}
+
+const { group } = Astro.props;
+const { pathname } = Astro.url;
+const active = isGroupCurrent(group, pathname);
+---
+
+<ciap-dropdown class="relative block">
+  <details name="nav-principal">
+    <summary
+      class:list={[
+        'nav-item transition-control flex min-h-target items-center gap-2 rounded-full px-4 font-medium max-xl:px-3 max-xl:text-sm hover:text-text-strong',
+        active ? 'is-active text-text-strong' : 'text-text',
+      ]}
+    >
+      {group.label}
+      {active && <span class="sr-only">(sección actual)</span>}
+      <ChevronDown className="chevron" size={16} strokeWidth={1.5} aria-hidden="true" />
+    </summary>
+    <ul class="panel absolute left-0 top-full z-10 mt-3 w-80 rounded-lg border border-border bg-surface-2 p-2">
+      {
+        group.links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={currentState(link.href, pathname)}
+              class="transition-control block rounded-md px-4 py-3 font-semibold text-text-strong hover:bg-bg aria-[current]:text-link"
+            >
+              {link.label}
+              {link.hint && <span class="block text-sm font-normal text-text">{link.hint}</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</ciap-dropdown>
+
+<style>
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.chevron) {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  details[open] summary :global(.chevron) {
+    transform: rotate(180deg);
+  }
+  .panel {
+    box-shadow: var(--shadow-edge), var(--shadow-overlay);
+    transform-origin: top left;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+  @starting-style {
+    details[open] .panel {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+</style>
+
+<script>
+  class CiapDropdown extends HTMLElement {
+    #events = new AbortController();
+
+    connectedCallback() {
+      const details = this.querySelector('details');
+      const summary = this.querySelector('summary');
+      if (!details || !summary) return;
+      const { signal } = this.#events;
+
+      this.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Escape' || !details.open) return;
+          details.open = false;
+          summary.focus();
+        },
+        { signal },
+      );
+      this.addEventListener(
+        'focusout',
+        (event) => {
+          const next = event.relatedTarget;
+          if (next instanceof Node && !this.contains(next)) details.open = false;
+        },
+        { signal },
+      );
+      document.addEventListener(
+        'pointerdown',
+        (event) => {
+          if (!this.contains(event.target as Node)) details.open = false;
+        },
+        { signal },
+      );
+    }
+
+    disconnectedCallback() {
+      this.#events.abort();
+    }
+  }
+
+  customElements.define('ciap-dropdown', CiapDropdown);
+</script>

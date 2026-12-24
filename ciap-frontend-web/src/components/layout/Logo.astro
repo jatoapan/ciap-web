@@ -1,0 +1,23 @@
+---
+import logo from '@/assets/brand/logo-negativo-provisional.png';
+import { Image } from 'astro:assets';
+
+interface Props {
+  height: number;
+  loading?: 'eager' | 'lazy';
+}
+
+const { height, loading = 'lazy' } = Astro.props;
+const width = Math.round((height * logo.width) / logo.height);
+---
+
+<Image
+  src={logo}
+  alt=""
+  width={width}
+  height={height}
+  densities={[1, 2, 3]}
+  format="webp"
+  quality={90}
+  loading={loading}
+/>

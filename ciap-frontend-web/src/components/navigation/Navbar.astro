@@ -1,0 +1,135 @@
+---
+import Logo from '@/components/layout/Logo.astro';
+import JoinButton from '@/components/sections/JoinButton.astro';
+import Container from '@/components/ui/Container.astro';
+import { currentState, isGroup, mainNav } from '@/lib/navigation';
+import MobileMenu from './MobileMenu.astro';
+import NavDropdown from './NavDropdown.astro';
+
+const { pathname } = Astro.url;
+---
+
+{/* Con mucho zoom o en horizontal, una cabecera fija taparía el contenido. */}
+<header style="view-transition-name: cabecera" class="pointer-events-none relative z-20 pt-(--bar-gap) [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:top-0">
+  <Container>
+  <div class="bar pointer-events-auto mx-auto flex h-(--bar-height) items-center justify-between gap-4">
+    <a href="/" aria-label="CIAP, ir al inicio" class="shrink-0 rounded-sm">
+      <Logo height={48} loading="eager" />
+    </a>
+
+      <nav aria-label="Principal" class="hidden lg:block">
+        <ul class="links flex items-center gap-1 p-1">
+          {
+            mainNav.map((item) => (
+              <li>
+                {isGroup(item) ? (
+                  <NavDropdown group={item} />
+                ) : (
+                  <a
+                    href={item.href}
+                    aria-current={currentState(item.href, pathname)}
+                    class:list={[
+                      'nav-item transition-control flex min-h-target items-center gap-2 rounded-full px-4 font-medium max-xl:px-3 max-xl:text-sm hover:text-text-strong',
+                      currentState(item.href, pathname) ? 'is-active text-text-strong' : 'text-text',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="join max-lg:hidden"><JoinButton /></div>
+
+      <MobileMenu />
+    </div>
+  </Container>
+</header>
+
+<style>
+  .bar {
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding-inline: 1.25rem 0.625rem;
+    background: rgb(15 23 42 / 0.96);
+    transition:
+      max-width var(--duration-slow) var(--ease-out),
+      padding var(--duration-slow) var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+  .links {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+  /* Arriba el menú se apoya en la escena; al bajar se recoge en una sola cápsula. */
+  :global(html.js:not([data-bajo])) .bar {
+    padding-inline: 0;
+    border-color: transparent;
+    background: transparent;
+  }
+  :global(html.js:not([data-bajo])) .links {
+    border-color: var(--color-border);
+    background: rgb(15 23 42 / 0.8);
+  }
+  :global(html.js[data-bajo]) .bar {
+    box-shadow: var(--shadow-edge), 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+  .bar {
+    max-width: 100%;
+  }
+  /* Entre 1024 y 1280 px no cabe la flecha del botón. */
+  @media (max-width: 79.99rem) {
+    .join :global(svg) {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    :global(html.js[data-bajo]) .bar {
+      max-width: 70rem;
+    }
+  }
+</style>
+
+<style is:global>
+  /* La sección actual lleva fondo y un punto, además del color. */
+  .nav-item {
+    position: relative;
+  }
+  .nav-item.is-active {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .nav-item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0.4375rem;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    border-radius: 50%;
+    background: var(--color-link);
+  }
+  @media (max-width: 79.99rem) {
+    .nav-item.is-active::before {
+      left: 0.25rem;
+      width: 0.25rem;
+      height: 0.25rem;
+    }
+  }
+  @media (hover: hover) {
+    .nav-item:hover {
+      background: rgb(255 255 255 / 0.07);
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const mark = () => root.toggleAttribute('data-bajo', scrollY > 24);
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+</script>

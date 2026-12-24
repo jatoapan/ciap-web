@@ -1,0 +1,164 @@
+---
+/**
+ * Menú para pantallas de menos de 1024px. `<dialog>` modal aporta el foco
+ * atrapado, el fondo inerte, Escape y la devolución del foco al botón.
+ */
+import Logo from '@/components/layout/Logo.astro';
+import JoinButton from '@/components/sections/JoinButton.astro';
+import { currentState, isGroup, mainNav } from '@/lib/navigation';
+import { Menu, X } from 'lucide-react';
+
+const { pathname } = Astro.url;
+const linkClass =
+  'transition-control flex min-h-13 items-center rounded-md px-3 text-h3 font-semibold text-text-strong hover:bg-bg hover:text-text-strong aria-[current]:text-link';
+---
+
+<ciap-mobile-menu class="block lg:hidden">
+  <button
+    type="button"
+    data-open
+    data-requires-js
+    aria-haspopup="dialog"
+    aria-label="Abrir menú"
+    class="transition-control grid size-target place-items-center rounded-md text-text-strong hover:bg-surface-2 active:scale-[0.97]"
+  >
+    <Menu size={24} strokeWidth={1.5} aria-hidden="true" />
+  </button>
+  <a href="#navegacion-pie" class="no-js-menu inline-flex min-h-target items-center font-medium text-link">
+    Menú
+  </a>
+
+  <dialog aria-label="Menú" class="menu">
+    <div class="flex h-(--header-height) items-center justify-between px-gutter pt-(--bar-gap)">
+      <Logo height={44} />
+      <button
+        type="button"
+        data-close
+        aria-label="Cerrar menú"
+        class="transition-control -mr-2 grid size-target place-items-center rounded-md text-text-strong hover:bg-bg active:scale-[0.97]"
+      >
+        <X size={24} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+    </div>
+    <nav aria-label="Principal" class="px-gutter pb-8">
+      <ul class="-mx-3">
+        {
+          mainNav.map((item) =>
+            isGroup(item) ? (
+              <li class="group-block py-3">
+                <p class="px-3 pb-1 text-sm text-text-muted" id={`menu-${item.label}`}>
+                  {item.label}
+                </p>
+                <ul aria-labelledby={`menu-${item.label}`}>
+                  {item.links.map((link) => (
+                    <li>
+                      <a href={link.href} aria-current={currentState(link.href, pathname)} class={linkClass}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} aria-current={currentState(item.href, pathname)} class={linkClass}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+      <JoinButton class="mt-6 w-full" />
+    </nav>
+  </dialog>
+</ciap-mobile-menu>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100%, 24rem);
+    height: 100dvh;
+    max-height: none;
+    max-width: none;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border-left: 1px solid var(--color-border);
+    transform: translateX(100%);
+    /* La salida es más rápida que la entrada. */
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+  }
+  /* Un solo filete entre bloques, también entre dos grupos seguidos. */
+  .group-block,
+  .group-block + li {
+    border-top: 1px solid var(--color-border);
+  }
+  .group-block + li:not(.group-block) {
+    padding-top: 0.75rem;
+  }
+  .menu::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+  }
+  .menu[open] {
+    transform: none;
+    transition-duration: var(--duration-base);
+  }
+  .menu[open]::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  @starting-style {
+    .menu[open] {
+      transform: translateX(100%);
+    }
+    .menu[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+  :global(html.js) .no-js-menu {
+    display: none;
+  }
+</style>
+
+<script>
+  class CiapMobileMenu extends HTMLElement {
+    #events = new AbortController();
+
+    connectedCallback() {
+      const dialog = this.querySelector('dialog');
+      if (!dialog) return;
+      const { signal } = this.#events;
+      const close = () => dialog.close();
+
+      this.querySelector('[data-open]')?.addEventListener('click', () => dialog.showModal(), {
+        signal,
+      });
+      this.querySelector('[data-close]')?.addEventListener('click', close, { signal });
+      // El clic en el fondo llega al propio <dialog>, no a sus hijos.
+      dialog.addEventListener('click', (event) => event.target === dialog && close(), { signal });
+      // Al girar o ensanchar la pantalla aparece el menú de escritorio.
+      matchMedia('(min-width: 1024px)').addEventListener(
+        'change',
+        (event) => event.matches && close(),
+        { signal },
+      );
+    }
+
+    disconnectedCallback() {
+      this.#events.abort();
+    }
+  }
+
+  customElements.define('ciap-mobile-menu', CiapMobileMenu);
+</script>

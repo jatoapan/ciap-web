@@ -1,0 +1,25 @@
+---
+/** Acción principal según la época: unirse con convocatoria abierta, eventos el resto del año. */
+import Button from '@/components/ui/Button.astro';
+import { currentState } from '@/lib/navigation';
+import { ArrowRight } from 'lucide-react';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const { pathname } = Astro.url;
+const options = [
+  { when: 'abierta', href: '/unirme', label: 'Unirme al club' },
+  { when: 'cerrada', href: '/eventos', label: 'Próximos eventos' },
+];
+---
+
+{
+  options.map(({ when, href, label }) => (
+    <Button href={href} data-convocatoria-es={when} aria-current={currentState(href, pathname)} {...(className && { class: className })}>
+      {label} <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
+    </Button>
+  ))
+}
